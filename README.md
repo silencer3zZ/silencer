@@ -45,6 +45,8 @@ npm run native:sync
 
 Android 原生项目已在 `android/`。用 Android Studio 打开它即可构建和安装。iOS 项目需在 macOS 上首次运行 `npx cap add ios`，再运行 `npm run native:sync`，然后用 Xcode 打开 `ios/App/App.xcworkspace`。首次点击读取时，在系统弹出的权限窗口中允许步数读取。Android 9（API 28）或更高版本且有 Google Play 服务时，饭点从 Health Connect 读取当日总步数；没有 Google Play 服务或 Health Connect 不可用时，回退到 Android 自带计步传感器，无需后台常驻。回退数据是本次开机以来的累计值，重启清零，且应用关闭期间无法补记当天步数。该硬件传感器并非所有手机都有。
 
+向 `(root)` 分支推送代码会通过 GitHub Actions 自动构建 Android debug APK。打开仓库的 **Actions → Build Android APK**，选择最新一次成功的运行，在 **Artifacts** 下载 `fandian-android-apk` 压缩包并解压出 `app-debug.apk`。此 APK 未签名为商店发布版本，适合个人安装；首次安装时 Android 可能要求允许浏览器或文件管理器安装未知应用。构建产物保留 90 天。
+
 `native:sync` 会把网页文件复制到原生应用，并配置 Android 只读取步数、关闭后台健康数据任务；iOS 会添加健康和日历用途说明及 HealthKit entitlement。安装 iPhone 应用需要 macOS、Xcode 和 Apple 签名配置。原生插件实现基于 [Capacitor Health & Fitness](https://capacitorjs.com/docs/apis/health-fitness) 和 [Capacitor Calendar](https://github.com/ionic-team/capacitor-calendar)。
 
 完整数据处理方式见[隐私说明](privacy.html)。
