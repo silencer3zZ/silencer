@@ -768,6 +768,18 @@ function clearBodyData() {
   render();
   showToast(cloudSession?'记录已清除，正在同步云端':'记录已从本机清除');
 }
+async function openBodyClearLink() {
+  const confirmed=window.confirm('此链接会清除本机的性别、年龄、身高、体重、目标和体重记录。登录云同步时也会清除云端对应数据。饮食、运动和步数记录会保留。继续吗？');
+  if(!confirmed) return;
+  if(cloudSession) await syncCloudData({manual:true});
+  state.profile=null;
+  state.weights=[];
+  save();
+  activeTab='home';
+  setTab('home');
+  if(cloudSession) await syncCloudData({manual:true});
+  showToast(cloudSession?'身体数据已清除并同步':'身体数据已清除');
+}
 function readProfileForm() {
   const goal=document.querySelector('[data-goal].selected')?.dataset.goal||state.profile?.goal||'保持不变';
   return {name:document.getElementById('pName').value.trim(),sex:document.getElementById('pSex').value,age:Number(document.getElementById('pAge').value),height:Number(document.getElementById('pHeight').value),weight:Number(document.getElementById('pWeight').value),activity:document.getElementById('pActivity').value,goal};
@@ -867,7 +879,11 @@ importInput.addEventListener('change',async e=>{
 });
 render();
 syncInstallButton();
-if(cloudSession) { cloudStatus='正在连接云端…'; syncCloudData(); }
+const bodyClearLink=new URLSearchParams(location.search).get('reset')==='body';
+if(bodyClearLink) {
+  history.replaceState(null,'',location.pathname+location.hash);
+  openBodyClearLink();
+} else if(cloudSession) { cloudStatus='正在连接云端…'; syncCloudData(); }
 window.addEventListener('online',()=>{if(cloudSession)syncCloudData();});
 window.addEventListener('focus',()=>{if(cloudSession)syncCloudData();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudSession)syncCloudData();});
