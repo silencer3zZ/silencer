@@ -217,6 +217,9 @@ button { color: inherit; }
 .history-picker-head span { margin-right: auto; color: var(--muted); font-size: 11px; }
 .history-picker-head input { width: 148px; min-height: 38px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; }
 .history-picker-note { margin: 7px 2px 0; }
+.body-data-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 12px 0; }
+.body-data-actions strong { font-size: 13px; }
+.body-data-actions .note { margin: 4px 0 0; }
 
 @media (min-width: 600px) {
   .main-content { padding-right: 28px; padding-left: 28px; }
