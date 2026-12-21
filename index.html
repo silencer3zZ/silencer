@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f1">
+  <meta name="description" content="轻松记录家常饮食，了解每天的热量与营养摄入。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>饭点 · 饮食记录</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="饭点首页">
+        <span class="brand-mark">饭</span>
+        <span>饭点<span class="brand-dot">.</span></span>
+      </a>
+      <button class="icon-button" id="profileShortcut" aria-label="个人资料" title="个人资料">
+        <span id="avatarLetter">我</span>
+      </button>
+    </header>
+
+    <main id="app" class="main-content" aria-live="polite"></main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="home"><span class="nav-icon">⌂</span><span>今天</span></button>
+      <button class="nav-item" data-tab="foods"><span class="nav-icon nav-plus">＋</span><span>记一餐</span></button>
+      <button class="nav-item" data-tab="profile"><span class="nav-icon">◌</span><span>我的</span></button>
+    </nav>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
