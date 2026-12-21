@@ -566,10 +566,12 @@ function render() {
 }
 function renderDayPicker() {
   const base=new Date(today()+'T12:00:00');
-  return `<div class="history-row">${Array.from({length:7},(_,i)=>{
+  const oldest=new Date(base);oldest.setDate(oldest.getDate()-365);
+  const minDate=`${oldest.getFullYear()}-${String(oldest.getMonth()+1).padStart(2,'0')}-${String(oldest.getDate()).padStart(2,'0')}`;
+  return `<section class="history-picker"><div class="history-picker-head"><strong>查看日期</strong><span>最近一年</span><input aria-label="选择记录日期" type="date" min="${minDate}" max="${today()}" value="${selectedDate}" data-date-picker></div><div class="history-row">${Array.from({length:7},(_,i)=>{
     const d=new Date(base);d.setDate(d.getDate()-(6-i));const value=d.toISOString().slice(0,10);
     return `<button class="day-button ${value===selectedDate?'active':''}" data-date="${value}"><span>${value===today()?'今天':shortWeek(value)}</span><strong>${d.getDate()}</strong></button>`;
-  }).join('')}</div>`;
+  }).join('')}</div><p class="note history-picker-note">可选择 ${minDate} 至 ${today()} 的饮食和运动记录。</p></section>`;
 }
 function renderHome() {
   if(!state.profile) return renderSetup();
@@ -726,6 +728,7 @@ function bindView() {
     document.querySelectorAll('[data-action="add-custom"]').forEach(b=>b.addEventListener('click',openCustomFoodModal));
   });
   document.querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;render();}));
+  document.querySelector('[data-date-picker]')?.addEventListener('change',event=>{if(event.target.value){selectedDate=event.target.value;render();}});
   document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;render();}));
   document.querySelectorAll('[data-food]').forEach(b=>b.addEventListener('click',()=>openFoodModal(b.dataset.food)));
   document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{state.entries[selectedDate]=(state.entries[selectedDate]||[]).filter(x=>x.id!==b.dataset.delete);save();render();showToast('已删除这条记录');}));
