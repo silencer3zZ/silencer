@@ -11,6 +11,8 @@
 - “最近”分类按最近记录顺序保留 8 种常选食物，便于重复记录固定搭配。
 - “大锅菜”分类排在“全部”后面，含米饭、莴笋炒肉丝、水煮南瓜、炒土豆丝、红烧豆腐、番茄炒蛋、炒儿菜、黄瓜丁炒鸡丁和炝炒白菜等常见食堂配菜。熟食含缙云北门鸡肉摊及熙街周边的鸡肉、酥肉、串烫类选择；零食也补充了梅菜扣肉饼、肉松面包、米饼等日常选项。
 - “运动”页按运动类型、时长和体重估算消耗热量，也能手动填写手表或器材记录；每日汇总食物摄入、运动消耗和净摄入，可删除单条运动记录。
+- 原生应用可在你点击后读取 iPhone Apple 健康或 Android Health Connect 的当日步数；步数单独显示，不会重复计入运动热量。
+- 原生应用可打开系统日历的提醒编辑界面；网页版本导出 `.ics` 文件供你导入，不读取已有日程。
 - 用克数记录早餐、午餐、晚餐和加餐，自动换算热量、蛋白质、碳水和脂肪，并提示当天是否超过参考目标。
 - 添加包装食品或常吃食物的自定义营养信息，导入和导出 JSON 备份。
 - 最近 7 天记录、离线缓存、页面顶部的“添加到桌面”入口和手机主屏幕安装说明。
@@ -31,6 +33,21 @@ py -m http.server 8000
 
 此目录是纯静态网页，当前发布在 GitHub Pages。用手机打开 [饭点饮食记录](https://silencer3zz.github.io/silencer/)；页面顶部的“添加到桌面”会调用浏览器安装入口，或显示 Safari、Chrome 的添加说明。Service Worker 会缓存应用文件，之后离线也可以继续记录。
 
+## 接入手机健康与日历
+
+当前 GitHub Pages 网页可以记录饮食、运动，并导出日历提醒文件。普通网页受 iOS 和 Android 系统权限限制，不能直接读取「健康」或 Health Connect 的步数。要读取手机健康平台，需安装本仓库提供的 Capacitor 原生应用：
+
+```powershell
+npm install
+npm run native:sync
+```
+
+Android 原生项目已在 `android/`。用 Android Studio 打开它即可构建和安装。iOS 项目需在 macOS 上首次运行 `npx cap add ios`，再运行 `npm run native:sync`，然后用 Xcode 打开 `ios/App/App.xcworkspace`。首次点击读取时，在系统弹出的权限窗口中允许步数读取。Android 读取步数需要 Android 9（API 28）或更高版本及 Google Play 服务；Android 14 及以上已内置 Health Connect，较旧系统需安装 Health Connect。手机或手环的步数来源也需要向 Health Connect 提供数据。
+
+`native:sync` 会把网页文件复制到原生应用，并配置 Android 只读取步数、关闭后台健康数据任务；iOS 会添加健康和日历用途说明及 HealthKit entitlement。安装 iPhone 应用需要 macOS、Xcode 和 Apple 签名配置。原生插件实现基于 [Capacitor Health & Fitness](https://capacitorjs.com/docs/apis/health-fitness) 和 [Capacitor Calendar](https://github.com/ionic-team/capacitor-calendar)。
+
+完整数据处理方式见[隐私说明](privacy.html)。
+
 ## 启用云同步
 
 本项目是纯静态 HTML/JavaScript，不使用 Next.js，也不需要安装 `@supabase/ssr`。Supabase 项目已在 `supabase-config.js` 配置公开的 Publishable key；请勿把 Secret 或 service-role key 放入网页。
@@ -39,7 +56,7 @@ py -m http.server 8000
 2. 在 Supabase **Authentication → URL Configuration** 将 Site URL 和 Redirect URL 设为 `https://silencer3zz.github.io/silencer/`，以便邮箱验证返回饭点。
 3. 打开网页的“我的”，注册邮箱账号；在另一台设备登录同一账号即可同步。
 
-未登录时数据只保存在设备本地。登录后，资料、饮食、运动记录和自定义食物会同步到 Supabase 项目。云端同步需要网络；离线期间仍可在本机记录，联网后会继续尝试同步。
+未登录时数据只保存在设备本地。登录后，资料、饮食、运动、已导入步数记录和自定义食物会同步到 Supabase 项目。云端同步需要网络；离线期间仍可在本机记录，联网后会继续尝试同步。
 
 ## 数值说明
 
@@ -51,7 +68,7 @@ BMI 的适用边界参考 [CDC 成人 BMI 分类](https://www.cdc.gov/bmi/adult-
 
 ## 隐私和备份
 
-未登录时，应用不上传记录；数据只存在于当前浏览器。登录云同步后，应用会向你的 Supabase 项目上传资料、饮食、运动和自定义食物数据。项目的 RLS 规则限制账号只能读取和修改自己的记录。项目区域为东京。换设备可登录同一账号恢复记录；也可继续使用“导出数据备份”手动迁移 JSON。
+未登录时，应用不上传记录；数据只存在于当前设备。登录云同步后，应用会向你的 Supabase 项目上传资料、饮食、运动、已导入步数和自定义食物数据。项目的 RLS 规则限制账号只能读取和修改自己的记录。项目区域为东京。换设备可登录同一账号恢复记录；也可继续使用“导出数据备份”手动迁移 JSON。日历提醒只在系统日历中创建，不会同步至 Supabase。
 
 ## 参考项目
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f1">
+  <title>饭点 · 隐私说明</title>
+  <style>
+    body{max-width:760px;margin:0 auto;padding:28px 20px 60px;background:#f7f7f1;color:#29342b;font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif}h1,h2{line-height:1.3}a{color:#3d7047}.card{padding:20px;border:1px solid #e8e8df;border-radius:18px;background:#fff}li{margin:.45em 0}
+  </style>
+</head>
+<body>
+  <h1>饭点隐私说明</h1>
+  <p>饭点用于记录饮食、活动、身体资料和你主动读取的每日步数。</p>
+  <section class="card">
+    <h2>本机与云同步</h2>
+    <p>未登录时，记录保存在当前设备的应用存储中。登录账号启用云同步后，饭点会把资料、饮食、运动、自定义食物和已读取的步数记录发送到配置的 Supabase 项目（项目区域为东京），以便你在其他设备登录后恢复。请不要在不信任的设备上登录。</p>
+    <h2>健康数据</h2>
+    <p>原生应用只在你点击读取时请求每日步数的读取权限：iPhone 使用 Apple 健康（HealthKit），Android 使用 Health Connect。数据先显示在饭点内，不会写回健康平台。步数不会自动重复计入运动消耗。若你登录云同步，保存的每日步数会随饭点记录一起上传。</p>
+    <h2>日历</h2>
+    <p>饭点不会读取已有日程。只有你选择“添加提醒”并确认后，应用才会在系统日历中打开新增提醒界面。网页版本会导出一个 .ics 日历文件，需由你自行导入。</p>
+    <h2>权限与删除</h2>
+    <p>你可以在手机系统设置中撤销健康数据或日历权限，也可以在饭点退出云同步。退出账号不会删除本机记录；请使用应用内导出备份，并在 Supabase 账号管理中删除云端数据（如需永久删除）。</p>
+    <p>饭点不会出售个人健康、饮食或日历数据。</p>
+  </section>
+  <p><a href="./">返回饭点</a></p>
+</body>
+</html>

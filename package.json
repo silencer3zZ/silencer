@@ -1,0 +1,23 @@
+{
+  "name": "fandian-meal-log",
+  "version": "1.0.0",
+  "private": true,
+  "description": "饭点饮食与活动记录 PWA 和原生壳",
+  "scripts": {
+    "native:prepare": "node scripts/prepare-native.mjs",
+    "native:sync": "npm run native:prepare && cap sync",
+    "native:open:android": "cap open android",
+    "native:open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/calendar": "^2.0.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/health-fitness": "^2.0.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "esbuild": "^0.27.7"
+  }
+}

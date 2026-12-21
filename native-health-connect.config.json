@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "STEPS": "Read"
+  },
+  "disableBackgroundJobs": true,
+  "disableReadHealthDataHistory": true,
+  "privacyPolicyUrl": "https://silencer3zz.github.io/silencer/privacy.html"
+}

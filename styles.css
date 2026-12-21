@@ -204,6 +204,13 @@ button { color: inherit; }
 .exercise-entry { display: flex; align-items: center; gap: 9px; padding: 10px 0; border-bottom: 1px solid #f0f0ea; }
 .exercise-entry:last-child { border-bottom: 0; }
 .exercise-symbol { display: grid; flex: 0 0 auto; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: #edf2e9; color: var(--green); font-size: 19px; }
+.device-sync-card, .calendar-sync-card { margin: 11px 0; }
+.device-sync-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.device-sync-top h2 { margin: 3px 0 0; font-size: 15px; }
+.device-sync-value { color: var(--green); font-size: 22px; }
+.device-sync-value small { color: var(--muted); font-size: 11px; }
+.device-sync-source { margin: 7px 0 0; color: var(--muted); font-size: 9px; }
+.calendar-sync-card .field input { min-height: 43px; }
 
 @media (min-width: 600px) {
   .main-content { padding-right: 28px; padding-left: 28px; }
