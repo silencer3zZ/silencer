@@ -12,14 +12,16 @@ const FOOD_SEED = [
   {id:'wonton',name:'馄饨（带汤）',cat:'主食',k:110,p:5,f:3.5,c:14,g:300,e:'🍜'},
   {id:'scallion',name:'葱油饼',cat:'主食',k:330,p:7,f:15,c:41,g:100,e:'🫓'},
   {id:'pancake',name:'鸡蛋灌饼',cat:'主食',k:250,p:9,f:11,c:29,g:160,e:'🫓'},
-  {id:'sweetpotato',name:'烤红薯（常见一个，可食部）',cat:'主食',k:110,p:1.2,f:.2,c:25.7,g:160,e:'🍠'},
+  {id:'sweetpotato',name:'烤红薯（常见一个，可食部）',cat:'主食',k:90,p:2,f:.2,c:20.7,g:160,e:'🍠'},
+  {id:'steamedSweetpotato',name:'蒸红薯（可食部）',cat:'主食',k:86,p:1.4,f:.2,c:20.1,g:150,e:'🍠'},
   {id:'corn',name:'玉米（熟）',cat:'主食',k:112,p:4,f:1.2,c:22,g:180,e:'🌽'},
   {id:'potato',name:'土豆（蒸/煮）',cat:'主食',k:81,p:2,f:.1,c:18.5,g:180,e:'🥔'},
-  {id:'instant',name:'方便面（泡好，含调料）',cat:'主食',k:190,p:4.5,f:8,c:26,g:350,e:'🍜'},
+  {id:'instant',name:'方便面（1袋泡好，含调料）',cat:'主食',k:130,p:2.6,f:5.4,c:17.8,g:350,e:'🍜'},
   {id:'ricecake',name:'年糕（炒制）',cat:'主食',k:190,p:3,f:4,c:36,g:200,e:'🍡'},
   {id:'frieddough',name:'油条',cat:'主食',k:388,p:6.9,f:17.6,c:51,g:50,e:'🥖'},
   {id:'zongzi',name:'肉粽',cat:'主食',k:200,p:6,f:7,c:29,g:180,e:'🍙'},
   {id:'oatmeal',name:'燕麦粥（熟）',cat:'主食',k:71,p:2.5,f:1.5,c:12,g:250,e:'🥣'},
+  {id:'dryOats',name:'纯燕麦片（干重30克）',cat:'主食',k:379,p:13.2,f:6.5,c:67.7,g:30,e:'🌾'},
   {id:'tomatoegg',name:'西红柿炒鸡蛋',cat:'家常菜',k:95,p:5,f:6,c:5,g:180,e:'🍅'},
   {id:'mapotofu',name:'麻婆豆腐',cat:'家常菜',k:125,p:8,f:8,c:6,g:200,e:'🍲'},
   {id:'tofu',name:'家常豆腐',cat:'家常菜',k:145,p:9,f:9,c:7,g:180,e:'🍲'},
@@ -55,6 +57,18 @@ const FOOD_SEED = [
   {id:'grapes',name:'葡萄',cat:'水果蔬菜',k:69,p:.7,f:.2,c:18,g:150,e:'🍇'},
   {id:'watermelon',name:'西瓜',cat:'水果蔬菜',k:30,p:.6,f:.2,c:7.6,g:250,e:'🍉'},
   {id:'pear',name:'梨',cat:'水果蔬菜',k:57,p:.4,f:.1,c:15,g:180,e:'🍐'},
+  {id:'strawberry',name:'草莓',cat:'水果蔬菜',k:32,p:.7,f:.3,c:7.7,g:150,e:'🍓'},
+  {id:'kiwi',name:'猕猴桃',cat:'水果蔬菜',k:61,p:1.1,f:.5,c:14.7,g:100,e:'🥝'},
+  {id:'mango',name:'芒果',cat:'水果蔬菜',k:60,p:.8,f:.4,c:15,g:150,e:'🥭'},
+  {id:'pineapple',name:'菠萝',cat:'水果蔬菜',k:50,p:.5,f:.1,c:13.1,g:150,e:'🍍'},
+  {id:'peach',name:'桃子',cat:'水果蔬菜',k:39,p:.9,f:.3,c:9.5,g:150,e:'🍑'},
+  {id:'blueberry',name:'蓝莓',cat:'水果蔬菜',k:57,p:.7,f:.3,c:14.5,g:100,e:'🫐'},
+  {id:'plum',name:'李子',cat:'水果蔬菜',k:46,p:.7,f:.3,c:11.4,g:130,e:'🍑'},
+  {id:'cherry',name:'樱桃',cat:'水果蔬菜',k:63,p:1.1,f:.2,c:16,g:150,e:'🍒'},
+  {id:'tangerine',name:'橘子',cat:'水果蔬菜',k:53,p:.8,f:.3,c:13.3,g:110,e:'🍊'},
+  {id:'cantaloupe',name:'哈密瓜',cat:'水果蔬菜',k:34,p:.8,f:.2,c:8.2,g:200,e:'🍈'},
+  {id:'papaya',name:'木瓜',cat:'水果蔬菜',k:43,p:.5,f:.3,c:10.8,g:150,e:'🍈'},
+  {id:'lychee',name:'荔枝',cat:'水果蔬菜',k:66,p:.8,f:.4,c:16.5,g:100,e:'🍒'},
   {id:'tomato',name:'番茄',cat:'水果蔬菜',k:18,p:.9,f:.2,c:3.9,g:150,e:'🍅'},
   {id:'cucumberraw',name:'黄瓜',cat:'水果蔬菜',k:15,p:.7,f:.1,c:3.6,g:150,e:'🥒'},
   {id:'lettuce',name:'生菜',cat:'水果蔬菜',k:15,p:1.4,f:.2,c:2.9,g:100,e:'🥬'},
@@ -87,7 +101,7 @@ const FOOD_SEED = [
   {id:'beer',name:'啤酒',cat:'饮料',k:43,p:.5,f:0,c:3.6,g:330,e:'🍺'},
   {id:'tea',name:'茶（无糖）',cat:'饮料',k:1,p:0,f:0,c:.2,g:300,e:'🍵'},
   {id:'water',name:'白水',cat:'饮料',k:0,p:0,f:0,c:0,g:300,e:'💧'},
-  {id:'bigpotrice',name:'大锅菜·米饭',cat:'大锅菜',k:116,p:2.6,f:.3,c:25.9,g:280,e:'🍚'},
+  {id:'bigpotrice',name:'大锅菜·米饭',cat:'大锅菜',k:116,p:2.6,f:.3,c:25.9,g:50,e:'🍚'},
   {id:'bigpotpepperpork',name:'青椒豆干肉丝',cat:'大锅菜',k:165,p:12,f:9,c:7,g:100,e:'🍲'},
   {id:'bigpotcucumberpork',name:'黄瓜肉片',cat:'大锅菜',k:145,p:10,f:9,c:6,g:100,e:'🍲'},
   {id:'bigpotkelppork',name:'海带烧肉',cat:'大锅菜',k:145,p:10,f:9,c:7,g:100,e:'🍲'},
@@ -133,7 +147,8 @@ const FOOD_SEED = [
   {id:'cqintestinenoodle',name:'肥肠面（一碗）',cat:'主食',k:165,p:7,f:7,c:19,g:450,e:'🍜'},
   {id:'cqliangmian',name:'重庆凉面（一碗）',cat:'主食',k:155,p:4,f:5,c:24,g:350,e:'🍜'},
   {id:'cqtofurice',name:'豆花饭（饭、豆花、蘸水）',cat:'主食',k:135,p:6,f:4,c:19,g:450,e:'🍚'},
-  {id:'cqriceNoodle',name:'骨汤米线（一碗）',cat:'主食',k:115,p:4,f:3,c:18,g:450,e:'🍜'},
+  {id:'cqriceNoodle',name:'骨汤米线（一碗）',cat:'主食',k:80,p:2.2,f:2.2,c:12.9,g:450,e:'🍜'},
+  {id:'tomatoRiceNoodle',name:'番茄米线（食堂一碗）',cat:'主食',k:60,p:1.1,f:1.2,c:11,g:600,e:'🍅'},
   {id:'cqluosifen',name:'螺蛳粉（一碗）',cat:'主食',k:145,p:4,f:5,c:22,g:450,e:'🍜'},
   {id:'cqmaocai',name:'冒菜（荤素混合，含红油）',cat:'家常菜',k:130,p:7,f:7,c:10,g:400,e:'🍲'},
   {id:'cqkaoTuoPi',name:'烤苕皮（含常见馅料，一份）',cat:'零食',k:210,p:4,f:8,c:31,g:150,e:'🍢'},
@@ -185,7 +200,7 @@ function foodImage(foodId, label='食物', category='家常菜') {
   const known=allFoods().find(f=>f.id===foodId);
   const rawId=known?.id||foodId||'custom';
   const aliases={
-    bigpotrice:'rice',bigpotpepperpork:'kungpao',bigpotcucumberpork:'cucumber',bigpotkelppork:'seaweed',bigpotmushroompork:'mapotofu',bigpotcabbage:'cabbage',bigpotpotatopork:'eggplantpot',bigpotpeanutpork:'kungpao',bigpotpeanutpotatopork:'kungpao',bigpotoiltofu:'tofu',bigpotcrispy:'sweetpork',bigpotpotato:'potato',bigpotpepper:'kungpao',bigpoteggplant:'eggplant',bigpotcelerypork:'kungpao',bigpotpeas:'kungpao',bigpotpicklepork:'kungpao',bigpotfish:'fish',bigpotchickentip:'thigh',bigpotboiledpork:'kungpao',bigpotbeefpotato:'beef',bigpotmincedegg:'tomatoegg',bigpotmincedeggplant:'eggplant',bigpotgarlicpork:'kungpao',bigpottofupork:'tofu',bigpotcauliflower:'broccoli',bigpotbeansprout:'cabbage',bigpotbraisedchicken:'thigh',bigpotlionhead:'sweetpork',bigpotcabbagevermicelli:'cabbage',bigpotlettucepork:'kungpao',bigpotpumpkin:'sweetpotato',bigpotshreddedpotato:'potato',bigpotbraisedtofu:'tofu',bigpottomatoegg:'tomatoegg',bigpotertai:'cabbage',bigpotcucumberchicken:'kungpao',bigpotcabbagechili:'cabbage',
+    bigpotrice:'rice',steamedSweetpotato:'sweetpotato',bigpotpepperpork:'kungpao',bigpotcucumberpork:'cucumber',bigpotkelppork:'seaweed',bigpotmushroompork:'mapotofu',bigpotcabbage:'cabbage',bigpotpotatopork:'eggplantpot',bigpotpeanutpork:'kungpao',bigpotpeanutpotatopork:'kungpao',bigpotoiltofu:'tofu',bigpotcrispy:'sweetpork',bigpotpotato:'potato',bigpotpepper:'kungpao',bigpoteggplant:'eggplant',bigpotcelerypork:'kungpao',bigpotpeas:'kungpao',bigpotpicklepork:'kungpao',bigpotfish:'fish',bigpotchickentip:'thigh',bigpotboiledpork:'kungpao',bigpotbeefpotato:'beef',bigpotmincedegg:'tomatoegg',bigpotmincedeggplant:'eggplant',bigpotgarlicpork:'kungpao',bigpottofupork:'tofu',bigpotcauliflower:'broccoli',bigpotbeansprout:'cabbage',bigpotbraisedchicken:'thigh',bigpotlionhead:'sweetpork',bigpotcabbagevermicelli:'cabbage',bigpotlettucepork:'kungpao',bigpotpumpkin:'sweetpotato',bigpotshreddedpotato:'potato',bigpotbraisedtofu:'tofu',bigpottomatoegg:'tomatoegg',bigpotertai:'cabbage',bigpotcucumberchicken:'kungpao',bigpotcabbagechili:'cabbage',
     cqnoodle:'noodle',cqpeaNoodle:'noodle',cqsuanlafen:'noodle',cqwonton:'dumplings',cqintestinenoodle:'noodle',cqliangmian:'noodle',cqtofurice:'rice',cqriceNoodle:'noodle',cqluosifen:'noodle',cqmaocai:'hotpot',cqchuanChuan:'skewer',cqboBoChicken:'skewer',cqkaoTuoPi:'scallion',cqzhayang:'skewer',cqeggCake:'cake',cqguokui:'pancake',cqwolfPotato:'potato',cqgrilledsausage:'sausage',cqbbqPork:'porkbelly',cqiceJelly:'jelly',cqliangxia:'jelly',
     beefJerky:'beef',seaweedSnack:'seaweedSnack',driedFruit:'pear',riceCracker:'cracker',eggPie:'cake',mochi:'ricecake',meatFlossBread:'mantou',greenBeanCake:'cookie',jinyunShreddedChicken:'chicken',jinyunMouthwateringChicken:'thigh',jinyunTomatoChicken:'hotpot',jinyunRattanChicken:'hotpot',jinyunChickenSoupMouthwatering:'thigh',jinyunChickenSoupPepper:'thigh',xijieGrilledChicken:'thigh',xijieChickenFeet:'thigh',xijieFriedPork:'sweetpork',xijieTripes:'hotpot',xijieDuckIntestine:'hotpot',xijieSkewerMix:'skewer',cqMeicaiPorkPie:'pancake',cqbbqPork:'skewer',cqchuanChuan:'skewer',cqboBoChicken:'skewer'
   };
@@ -202,11 +217,25 @@ function foodImage(foodId, label='食物', category='家常菜') {
     grapes:`${Array.from({length:10},(_,i)=>`<circle cx="${22+(i%3)*7}" cy="${21+Math.floor(i/3)*6}" r="5" fill="${i%2?'#8873b9':'#a28bc9'}" stroke="#75639e" stroke-width=".8"/>`).join('')}<path d="M27 16c1-6 5-8 9-8m-7 7c-2-4-6-4-8-2 2 4 5 5 8 4" fill="none" stroke="#628555" stroke-width="2"/>`,
     watermelon:`<path d="M11 24a18 18 0 0 0 34 0Z" fill="#5a9a61"/><path d="M15 24a14 14 0 0 0 26 0Z" fill="#f48777"/><path d="M18 24a10 10 0 0 0 20 0Z" fill="#ef7770"/><g fill="#6d4937"><ellipse cx="23" cy="30" rx="1.2" ry="2"/><ellipse cx="30" cy="34" rx="1.2" ry="2"/><ellipse cx="35" cy="29" rx="1.2" ry="2"/></g>`,
     pear:`<path d="M28 13c-1 7-2 9-8 13-9 6-8 20 1 24 5 2 13 2 18-1 9-5 7-18-2-23-5-3-6-6-6-13Z" fill="#c9d36e" stroke="#a6ad50" stroke-width="1.5"/><path d="M29 14c1-4 4-6 7-6" stroke="#705137" stroke-width="2" stroke-linecap="round"/><path d="M19 34c2-4 5-5 7-5" stroke="#e3e99b" stroke-width="2" stroke-linecap="round"/>`,
+    strawberry:`<path d="M13 22c-2 11 8 25 15 27 7-2 17-16 15-27-3-8-11-7-15-4-4-3-12-4-15 4Z" fill="#e65753" stroke="#bb3d3c" stroke-width="1.5"/><path d="m28 19-8-7 1 9-9-1 7 6 9-4 9 4 7-6-9 1 1-9Z" fill="#74a75f"/><g fill="#ffe6a5"><circle cx="21" cy="30" r="1"/><circle cx="31" cy="30" r="1"/><circle cx="26" cy="38" r="1"/><circle cx="35" cy="37" r="1"/></g>`,
+    kiwi:`<ellipse cx="28" cy="29" rx="18" ry="16" fill="#9c744f" stroke="#795638" stroke-width="1.5"/><ellipse cx="28" cy="29" rx="15" ry="13" fill="#91bc61"/><ellipse cx="28" cy="29" rx="6" ry="5" fill="#f4eed0"/>${Array.from({length:10},(_,i)=>`<ellipse cx="${28+10*Math.cos(i*Math.PI/5)}" cy="${29+8*Math.sin(i*Math.PI/5)}" rx=".9" ry="1.7" fill="#4f4937"/>`).join('')}`,
+    mango:`<path d="M14 31c0-12 13-20 25-15 10 4 8 17-1 24-11 9-24 4-24-9Z" fill="#f4ae4e" stroke="#cd8134" stroke-width="1.5"/><path d="M28 15c0-5 5-8 11-6-1 5-5 8-11 8" fill="#73a461"/><path d="M18 30c2-7 8-11 14-11" fill="none" stroke="#ffce7a" stroke-width="2"/>`,
+    pineapple:`<path d="M17 23h22l2 14-7 10H22l-7-10Z" fill="#e9bb50" stroke="#ba8f35" stroke-width="1.5"/><path d="m28 24-8-13 8 4 2-9 3 10 9-5-7 13" fill="#72a65b"/><path d="m17 27 22 13m-22 0 22-13m-20 5 18 10m-17 0 18-10" stroke="#c99538" stroke-width="1.3"/>`,
+    peach:`<path d="M28 18c-12-8-22 1-19 13 2 10 10 16 19 16s17-6 19-16c3-12-7-21-19-13Z" fill="#f2a572" stroke="#d77b62" stroke-width="1.5"/><path d="M28 18c4-7 9-7 14-5-2 5-7 8-14 8" fill="#79a45f"/><path d="M29 20c-6 6-6 16 0 24" fill="none" stroke="#dd7d69" stroke-width="1.7"/>`,
+    blueberry:`${[[19,23],[30,20],[39,28],[20,36],[31,38]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#6978ad" stroke="#505f94" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2" fill="#9aa6ca"/>`).join('')}`,
+    plum:`<path d="M28 15c-10-6-19 4-18 16 1 10 7 16 18 16s17-6 18-16c1-12-8-22-18-16Z" fill="#855d9c" stroke="#684b80" stroke-width="1.5"/><path d="M28 17c2-6 5-8 10-8" fill="none" stroke="#70513c" stroke-width="2"/><path d="M18 28c1-5 4-8 7-9" fill="none" stroke="#b895c1" stroke-width="2"/>`,
+    cherry:`<path d="M20 29c-7-9-7-17 5-22m14 22c5-11 0-18-14-22" fill="none" stroke="#6b8b54" stroke-width="2"/><circle cx="19" cy="34" r="10" fill="#d7474c" stroke="#ac343f" stroke-width="1.3"/><circle cx="39" cy="34" r="10" fill="#cb3c45" stroke="#a82d3a" stroke-width="1.3"/><path d="M25 8c4-4 9-4 12-2-2 4-6 6-11 5" fill="#7aa45b"/>`,
+    tangerine:`<circle cx="28" cy="30" r="16" fill="#f0a045" stroke="#d37d2e" stroke-width="1.5"/><path d="M28 14c3-5 8-5 12-3-2 4-6 6-12 6" fill="#77a65b"/><path d="M18 28c5-3 15-3 20 0m-20 7c5 3 15 3 20 0" fill="none" stroke="#ffc67c" stroke-width="1.5"/>`,
+    cantaloupe:`<path d="M11 26a17 17 0 0 0 34 0Z" fill="#d6b880" stroke="#a68c5b" stroke-width="1.5"/><path d="M15 26a13 13 0 0 0 26 0Z" fill="#f4b96e"/><path d="M25 29c2 3 4 3 6 0" fill="none" stroke="#fbe1a4" stroke-width="2"/>`,
+    papaya:`<path d="M12 29c0-10 7-17 16-17s16 7 16 17-7 17-16 17-16-7-16-17Z" fill="#e8a15d" stroke="#b97842" stroke-width="1.5"/><path d="M16 29c0-8 5-13 12-13s12 5 12 13-5 13-12 13-12-5-12-13Z" fill="#f7c476"/><ellipse cx="28" cy="29" rx="7" ry="11" fill="#6d503a"/><g fill="#3e332d"><circle cx="25" cy="24" r="1.3"/><circle cx="30" cy="27" r="1.3"/><circle cx="27" cy="33" r="1.3"/></g>`,
+    lychee:`${[[21,25],[35,29],[25,39]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#d98a7c" stroke="#b66661" stroke-width="1.3"/><path d="M${x-3} ${y-2}l4 2-2 3" fill="none" stroke="#f2b6a2" stroke-width="1.2"/>`).join('')}<path d="M27 17c1-5 5-8 10-8" fill="none" stroke="#668f51" stroke-width="2"/>`,
     tomato:`<path d="M28 17c-10-7-19 1-17 13 1 9 7 15 17 15s16-6 17-15c2-12-7-20-17-13Z" fill="#ef6952" stroke="#c34e41" stroke-width="1.5"/><path d="m28 18-2-8 5 5 7-4-3 7 7 2-9 1-5 6-1-7-8 1Z" fill="#75a65e"/>`,
     cucumberraw:`<path d="M15 13c6-5 19-4 25 2 5 5 4 18-2 24-6 6-19 5-25-1-6-6-5-19 2-25Z" fill="#8fbd68" stroke="#66904d" stroke-width="1.5"/><path d="M18 19c6-4 15-4 20 1" fill="none" stroke="#c8df9b" stroke-width="3" stroke-linecap="round"/><g fill="#e6e7a4"><circle cx="23" cy="30" r="1.2"/><circle cx="30" cy="34" r="1.2"/><circle cx="35" cy="27" r="1.2"/></g>`,
     lettuce:`<path d="M29 14c-5-9-14-3-12 4-9-3-12 7-5 12-6 7 3 14 9 10 2 9 12 8 14 1 8 5 15-4 10-10 7-6 0-15-7-13-1-8-11-11-15-4Z" fill="#85ad69" stroke="#668d52" stroke-width="1.5"/><path d="M28 17v24m0-16-8-6m8 13 9-8m-9 15-7-5" fill="none" stroke="#c7dba1" stroke-width="2" stroke-linecap="round"/>`
   };
   let body=produce[id];
+  if(!body&&id==='dryOats') body=`<path d="M15 42c5-5 20-6 27 0" fill="#ead6ac" stroke="#b99b66" stroke-width="1.4"/>${[[19,27],[28,23],[37,28],[23,36],[32,35]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#d8b778" stroke="#a98551" stroke-width="1" transform="rotate(-25 ${x} ${y})"/>`).join('')}`;
+  if(!body&&id==='tomatoRiceNoodle') body=bowl(`<path d="M17 26c5-6 17 6 22-1M18 30c6-5 15 5 21 0" fill="none" stroke="#e8bf79" stroke-width="2"/><circle cx="23" cy="22" r="4" fill="#e26b57"/><circle cx="34" cy="27" r="3" fill="#e26b57"/><path d="m27 29 3-3m-13 0 3 2" stroke="#77a767" stroke-width="2"/>`,'#e5a277');
   if(!body&&id==='seaweed') body=`<path d="M13 14c7-4 10 4 17 0s10 1 14-1v28c-7 4-10-4-17 0s-10-1-14 1Z" fill="#33483a" stroke="#25392c" stroke-width="1.5"/><path d="M17 18v18m7-16v20m7-21v19m7-18v17" stroke="#82916a" stroke-width="2" opacity=".8"/><path d="M15 26c8-4 15 5 26 0" fill="none" stroke="#5f7651" stroke-width="1.5"/>`;
   if(!body&&id==='seaweedSnack') body=`<path d="m16 14 25 2 1 27-26-2Z" fill="#31483b" stroke="#21372c" stroke-width="1.5"/><path d="m20 20 17 1m-17 6 18 1m-17 6 16 1" stroke="#64795b" stroke-width="1.2"/><path d="M18 17v22" stroke="#8e9a70" stroke-width="1.5"/>`;
   if(!body&&id==='skewer') body=`<path d="m13 41 29-28" stroke="#b17a45" stroke-width="2.5" stroke-linecap="round"/><path d="m16 34 6-6 6 5-5 6Zm10-10 6-6 6 5-5 6Zm-4 17 5-6 7 5-5 5Z" fill="#d98058" stroke="#ae5c42" stroke-width="1.2"/><circle cx="23" cy="29" r="2" fill="#83a45f"/><circle cx="33" cy="20" r="2" fill="#f1c761"/>`;
