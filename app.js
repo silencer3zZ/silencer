@@ -625,7 +625,7 @@ function renderActivity() {
     ${renderDayPicker()}
     <section class="energy-grid"><div class="energy-stat"><span>食物摄入</span><strong>${fmt(intake)}<small> kcal</small></strong></div><div class="energy-stat"><span>运动消耗</span><strong>${fmt(burned)}<small> kcal</small></strong></div><div class="energy-stat"><span>净摄入</span><strong>${fmt(net)}<small> kcal</small></strong></div></section>
     ${plan?`<p class="energy-target">每日摄入目标 ${fmt(plan.target)} kcal · 按饮食记录还剩 ${fmt(Math.max(0,plan.target-intake))} kcal</p>`:''}
-    <section class="card device-sync-card"><div class="device-sync-top"><div><div class="eyebrow">手机健康数据</div><h2>今日步数</h2></div><strong class="device-sync-value">${stepRecord?`${fmt(stepRecord.count)}<small> 步</small>`:'尚未读取'}</strong></div><button class="secondary-button" data-action="sync-steps">${nativeAvailable?'↻ 从手机读取步数':'如何连接手机步数'}</button><p class="note">${nativeAvailable?'读取 iPhone「健康」或 Android Health Connect 中的当天汇总。步数单独显示，不会重复加进运动消耗。':'网页无法读取系统健康数据。原生饭点应用可读取 iPhone「健康」或 Android Health Connect。'}</p>${stepRecord?`<p class="device-sync-source">最近读取：${new Date(stepRecord.fetchedAt).toLocaleString('zh-CN')} · ${esc(stepRecord.source)}</p>`:''}</section>
+    <section class="card device-sync-card"><div class="device-sync-top"><div><div class="eyebrow">手机健康数据</div><h2>${stepRecord?.partial?'本次开机累计步数':'今日步数'}</h2></div><strong class="device-sync-value">${stepRecord?`${fmt(stepRecord.count)}<small> 步</small>`:'尚未读取'}</strong></div><button class="secondary-button" data-action="sync-steps">${nativeAvailable?'↻ 从手机读取步数':'如何连接手机步数'}</button><p class="note">${nativeAvailable?'iPhone 从 Apple 健康读取当日汇总；Android 优先读取 Health Connect，无服务或不可用时改读手机计步器。步数单独显示，不计入运动消耗。':'网页无法直接读取手机健康数据；安装原生饭点应用后可接入。'}</p>${stepRecord?.partial?'<p class="note">手机计步器只给出本次开机累计值；重启会清零，而且未打开饭点时无法补回完整的当日步数。</p>':''}${stepRecord?`<p class="device-sync-source">最近读取：${new Date(stepRecord.fetchedAt).toLocaleString('zh-CN')} · ${esc(stepRecord.source)}</p>`:''}</section>
     <section class="card exercise-form-card"><div class="section-heading" style="margin-top:0"><h2>记一项运动</h2></div>
       <div class="form-grid"><div class="field"><label for="activityType">运动类型</label><select id="activityType">${ACTIVITY_TYPES.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></div><div class="field"><label for="activityMinutes">时长（分钟）</label><input id="activityMinutes" type="number" min="1" max="600" step="1" inputmode="numeric" value="30"></div><div class="field full" id="manualExerciseField" style="display:none"><label for="activityManualKcal">运动消耗（千卡）</label><input id="activityManualKcal" type="number" min="1" max="5000" inputmode="numeric" placeholder="填写手表或运动器材记录"></div></div>
       <div class="exercise-preview" id="exercisePreview"></div><button class="primary-button wide-button" data-action="add-exercise">保存运动</button>
@@ -641,7 +641,7 @@ async function syncPhoneSteps() {
   try {
     const result=await nativeBridge.readSteps(selectedDate);
     state.steps=state.steps||{};
-    state.steps[selectedDate]={count:Number(result.steps||0),source:result.source||'手机健康数据',fetchedAt:new Date().toISOString()};
+    state.steps[selectedDate]={count:Number(result.steps||0),source:result.source||'手机健康数据',partial:Boolean(result.partial),fetchedAt:new Date().toISOString()};
     save();render();showToast(`已读取 ${fmt(result.steps)} 步`);
   } catch(error) {
     showToast(error?.message||'读取手机步数失败，请检查健康数据授权');

@@ -1,6 +1,8 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Calendar } from '@capacitor/calendar';
 import { HealthFitness } from '@capacitor/health-fitness';
+
+const StepCounter = registerPlugin('StepCounter');
 
 function toNativeDate(date) {
   return date.toISOString().split('.')[0] + 'Z';
@@ -43,6 +45,36 @@ function parseStepResults(raw) {
 
 async function readSteps(dateString) {
   if (!Capacitor.isNativePlatform()) throw new Error('请在饭点原生应用中读取手机步数');
+  if (Capacitor.getPlatform() === 'android') {
+    try {
+      await HealthFitness.requestHealthPermissions({
+        customPermissions: JSON.stringify([{ Variable: 'STEPS', AccessType: 'READ' }]),
+        allVariables: JSON.stringify({ IsActive: false, AccessType: 'READ' }),
+        fitnessVariables: JSON.stringify({ IsActive: false, AccessType: 'READ' }),
+        healthVariables: JSON.stringify({ IsActive: false, AccessType: 'READ' }),
+        profileVariables: JSON.stringify({ IsActive: false, AccessType: 'READ' }),
+        workoutVariables: JSON.stringify({ IsActive: false, AccessType: 'READ' }),
+      });
+      const [year, month, day] = dateString.split('-').map(Number);
+      const start = new Date(year, month - 1, day, 0, 0, 0, 0);
+      const end = new Date(year, month - 1, day + 1, 0, 0, 0, 0);
+      const { results } = await HealthFitness.getData({
+        parameters: JSON.stringify({
+          Variable: 'STEPS', StartDate: toNativeDate(start), EndDate: toNativeDate(end),
+          TimeUnit: 'DAY', OperationType: 'SUM', TimeUnitLength: 1,
+          AdvancedQueryReturnType: 'ALL_DATA', AdvancedQueryResultType: 'RAW_DATA',
+        }),
+      });
+      return { steps: parseStepResults(results), source: 'Android Health Connect' };
+    } catch (healthConnectError) {
+      try {
+        const result = await StepCounter.readSteps();
+        return { steps: Number(result.steps || 0), source: '手机计步传感器（本次开机累计）', partial: true };
+      } catch (sensorError) {
+        throw new Error(sensorError?.message || healthConnectError?.message || '没有可用的 Android 计步来源');
+      }
+    }
+  }
   await HealthFitness.requestHealthPermissions({
     customPermissions: JSON.stringify([{ Variable: 'STEPS', AccessType: 'READ' }]),
     allVariables: JSON.stringify({ IsActive: false, AccessType: 'READ' }),
