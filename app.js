@@ -713,7 +713,7 @@ function renderProfile() {
     ${renderCloudSyncCard()}
     <div class="stats-grid"><div class="stat-card"><span>身高</span><strong>${fmt(p.height)}<small> cm</small></strong></div><div class="stat-card"><span>体重</span><strong>${fmt(p.weight,1)}<small> kg</small></strong></div><div class="stat-card"><span>BMI</span><strong>${fmt(bmi.bmi,1)}<small>${bmi.label?' · '+bmi.label:''}</small></strong></div></div>
     ${plan?`<div class="card" style="margin-top:11px"><div class="section-heading" style="margin:0 0 12px"><h2>每日摄入参考</h2></div><div class="macro-value">${fmt(plan.target)} <small>千卡 / 天</small></div><p class="note">估算维持量约 ${fmt(plan.maintenance)} 千卡。${esc(plan.note)}。</p></div>`:`<div class="warning-box" style="margin-top:11px">未满 18 岁不自动生成成人热量目标。可以继续记录饮食；如需体重管理计划，请和监护人及专业人员一起制定。</div>`}
-    <div class="section-heading"><h2>数据与设置</h2></div><div class="settings-list"><button class="setting-row" data-action="edit-profile"><span>修改身体数据与目标</span><span>›</span></button><button class="setting-row" data-action="add-custom"><span>添加自己的食物</span><span>›</span></button><button class="setting-row" data-action="export"><span>导出数据备份</span><span>↓</span></button><button class="setting-row" data-action="import"><span>导入数据备份</span><span>↑</span></button><button class="setting-row" data-action="install"><span>添加到手机主屏幕</span><span>＋</span></button></div>
+    <div class="section-heading"><h2>数据与设置</h2></div><div class="settings-list"><button class="setting-row" data-action="edit-profile"><span>修改身体数据与目标</span><span>›</span></button><button class="setting-row" data-action="add-custom"><span>添加自己的食物</span><span>›</span></button><button class="setting-row" data-action="export"><span>导出数据备份</span><span>↓</span></button><button class="setting-row" data-action="import"><span>导入数据备份</span><span>↑</span></button><button class="setting-row" data-action="clear-records"><span>清除饮食、运动和步数记录</span><span>×</span></button><button class="setting-row" data-action="install"><span>添加到手机主屏幕</span><span>＋</span></button></div>
     <div class="recommendation"><strong>使用小提示</strong>BMI 只是筛查指标，不能单独判断健康。食物热量受品牌、份量和做法影响，记录适合用来观察趋势，不必因为某一餐超过参考值而焦虑。</div>
     <p class="note" style="margin-top:15px">饮食、运动与步数保存在本机；登录账号后会同步到 Supabase。<a href="privacy.html" target="_blank" rel="noopener">查看隐私说明</a></p>`;
 }
@@ -752,11 +752,21 @@ function handleAction(action) {
   if(action==='clear-search') {searchText='';render();document.getElementById('foodSearch')?.focus();}
   if(action==='export') exportData();
   if(action==='import') document.getElementById('importFile').click();
+  if(action==='clear-records') clearActivityRecords();
   if(action==='install') showInstallHelp();
   if(action==='cloud-signup') cloudSignUp();
   if(action==='cloud-login') cloudSignIn();
   if(action==='cloud-logout') cloudSignOut();
   if(action==='cloud-sync') syncCloudData({manual:true});
+}
+function clearActivityRecords() {
+  if(!window.confirm('确定清除所有饮食、运动和步数记录吗？此操作会同步删除云端对应记录，且无法撤销。个人资料、目标、自定义食物和体重记录会保留。')) return;
+  state.entries={};
+  state.activities={};
+  state.steps={};
+  save();
+  render();
+  showToast(cloudSession?'记录已清除，正在同步云端':'记录已从本机清除');
 }
 function readProfileForm() {
   const goal=document.querySelector('[data-goal].selected')?.dataset.goal||state.profile?.goal||'保持不变';
