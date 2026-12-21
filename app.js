@@ -117,6 +117,14 @@ const FOOD_SEED = [
   {id:'bigpotbraisedchicken',name:'红烧鸡块',cat:'大锅菜',k:205,p:18,f:13,c:4,g:100,e:'🍗'},
   {id:'bigpotlionhead',name:'红烧狮子头',cat:'大锅菜',k:240,p:13,f:18,c:7,g:100,e:'🍖'},
   {id:'bigpotcabbagevermicelli',name:'包菜炒粉条',cat:'大锅菜',k:120,p:2,f:5,c:17,g:100,e:'🥬'},
+  {id:'bigpotlettucepork',name:'莴笋炒肉丝',cat:'大锅菜',k:145,p:10,f:8,c:6,g:100,e:'🍲'},
+  {id:'bigpotpumpkin',name:'水煮南瓜',cat:'大锅菜',k:40,p:1,f:.2,c:9,g:100,e:'🎃'},
+  {id:'bigpotshreddedpotato',name:'炒土豆丝',cat:'大锅菜',k:140,p:2,f:7,c:18,g:100,e:'🥔'},
+  {id:'bigpotbraisedtofu',name:'红烧豆腐',cat:'大锅菜',k:150,p:9,f:10,c:7,g:100,e:'🍲'},
+  {id:'bigpottomatoegg',name:'番茄炒蛋',cat:'大锅菜',k:105,p:5,f:7,c:5,g:100,e:'🍳'},
+  {id:'bigpotertai',name:'炒儿菜',cat:'大锅菜',k:60,p:2.5,f:3,c:6,g:100,e:'🥬'},
+  {id:'bigpotcucumberchicken',name:'黄瓜丁炒鸡丁',cat:'大锅菜',k:140,p:13,f:7,c:6,g:100,e:'🍲'},
+  {id:'bigpotcabbagechili',name:'炝炒白菜',cat:'大锅菜',k:65,p:2,f:4,c:6,g:100,e:'🥬'},
   // 袁家岗周边及重庆常见快餐、小吃。单店份量和油量会有明显差异。
   {id:'cqnoodle',name:'重庆小面（红油，一碗）',cat:'主食',k:140,p:4,f:5,c:20,g:450,e:'🍜'},
   {id:'cqpeaNoodle',name:'重庆豌杂面（一碗）',cat:'主食',k:180,p:7,f:7,c:24,g:380,e:'🍜'},
@@ -165,12 +173,19 @@ const FOOD_SEED = [
 
 const MEALS = ['早餐','午餐','晚餐','加餐'];
 const CATEGORIES = ['全部','大锅菜','主食','家常菜','肉蛋豆','水果蔬菜','零食','饮料','乳品','熟食','最近'];
+const ACTIVITY_TYPES = [
+  {id:'walk',name:'散步',met:3.0},{id:'brisk-walk',name:'快走',met:4.8},{id:'jog',name:'慢跑',met:7.5},
+  {id:'run',name:'跑步',met:8.5},{id:'cycling',name:'骑自行车',met:6.8},{id:'badminton',name:'羽毛球',met:4.5},
+  {id:'basketball',name:'篮球',met:6.5},{id:'jump-rope',name:'跳绳',met:11},{id:'strength',name:'力量训练',met:3.5},
+  {id:'swimming',name:'游泳',met:5.8},{id:'dance',name:'跳舞',met:4.8},{id:'yoga',name:'瑜伽 / 拉伸',met:2.5},
+  {id:'other',name:'其他运动（手动填热量）',met:0}
+];
 // Small, hand-drawn vector food pictures. They are inline SVG, so the app keeps working offline.
 function foodImage(foodId, label='食物', category='家常菜') {
   const known=allFoods().find(f=>f.id===foodId);
   const rawId=known?.id||foodId||'custom';
   const aliases={
-    bigpotrice:'rice',bigpotpepperpork:'kungpao',bigpotcucumberpork:'cucumber',bigpotkelppork:'seaweed',bigpotmushroompork:'mapotofu',bigpotcabbage:'cabbage',bigpotpotatopork:'eggplantpot',bigpotpeanutpork:'kungpao',bigpotpeanutpotatopork:'kungpao',bigpotoiltofu:'tofu',bigpotcrispy:'sweetpork',bigpotpotato:'potato',bigpotpepper:'kungpao',bigpoteggplant:'eggplant',bigpotcelerypork:'kungpao',bigpotpeas:'kungpao',bigpotpicklepork:'kungpao',bigpotfish:'fish',bigpotchickentip:'thigh',bigpotboiledpork:'kungpao',bigpotbeefpotato:'beef',bigpotmincedegg:'tomatoegg',bigpotmincedeggplant:'eggplant',bigpotgarlicpork:'kungpao',bigpottofupork:'tofu',bigpotcauliflower:'broccoli',bigpotbeansprout:'cabbage',bigpotbraisedchicken:'thigh',bigpotlionhead:'sweetpork',bigpotcabbagevermicelli:'cabbage',
+    bigpotrice:'rice',bigpotpepperpork:'kungpao',bigpotcucumberpork:'cucumber',bigpotkelppork:'seaweed',bigpotmushroompork:'mapotofu',bigpotcabbage:'cabbage',bigpotpotatopork:'eggplantpot',bigpotpeanutpork:'kungpao',bigpotpeanutpotatopork:'kungpao',bigpotoiltofu:'tofu',bigpotcrispy:'sweetpork',bigpotpotato:'potato',bigpotpepper:'kungpao',bigpoteggplant:'eggplant',bigpotcelerypork:'kungpao',bigpotpeas:'kungpao',bigpotpicklepork:'kungpao',bigpotfish:'fish',bigpotchickentip:'thigh',bigpotboiledpork:'kungpao',bigpotbeefpotato:'beef',bigpotmincedegg:'tomatoegg',bigpotmincedeggplant:'eggplant',bigpotgarlicpork:'kungpao',bigpottofupork:'tofu',bigpotcauliflower:'broccoli',bigpotbeansprout:'cabbage',bigpotbraisedchicken:'thigh',bigpotlionhead:'sweetpork',bigpotcabbagevermicelli:'cabbage',bigpotlettucepork:'kungpao',bigpotpumpkin:'sweetpotato',bigpotshreddedpotato:'potato',bigpotbraisedtofu:'tofu',bigpottomatoegg:'tomatoegg',bigpotertai:'cabbage',bigpotcucumberchicken:'kungpao',bigpotcabbagechili:'cabbage',
     cqnoodle:'noodle',cqpeaNoodle:'noodle',cqsuanlafen:'noodle',cqwonton:'dumplings',cqintestinenoodle:'noodle',cqliangmian:'noodle',cqtofurice:'rice',cqriceNoodle:'noodle',cqluosifen:'noodle',cqmaocai:'hotpot',cqchuanChuan:'skewer',cqboBoChicken:'skewer',cqkaoTuoPi:'scallion',cqzhayang:'skewer',cqeggCake:'cake',cqguokui:'pancake',cqwolfPotato:'potato',cqgrilledsausage:'sausage',cqbbqPork:'porkbelly',cqiceJelly:'jelly',cqliangxia:'jelly',
     beefJerky:'beef',seaweedSnack:'seaweedSnack',driedFruit:'pear',riceCracker:'cracker',eggPie:'cake',mochi:'ricecake',meatFlossBread:'mantou',greenBeanCake:'cookie',jinyunShreddedChicken:'chicken',jinyunMouthwateringChicken:'thigh',jinyunTomatoChicken:'hotpot',jinyunRattanChicken:'hotpot',jinyunChickenSoupMouthwatering:'thigh',jinyunChickenSoupPepper:'thigh',xijieGrilledChicken:'thigh',xijieChickenFeet:'thigh',xijieFriedPork:'sweetpork',xijieTripes:'hotpot',xijieDuckIntestine:'hotpot',xijieSkewerMix:'skewer',cqMeicaiPorkPie:'pancake',cqbbqPork:'skewer',cqchuanChuan:'skewer',cqboBoChicken:'skewer'
   };
@@ -306,7 +321,7 @@ function foodImage(foodId, label='食物', category='家常菜') {
   return shell(body,cat==='饮料'?'#edf1e9':cat==='水果蔬菜'?'#edf1e5':cat==='零食'?'#f4eee4':'#f3efe3');
 }
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
-const initialState = {profile:null, entries:{}, customFoods:[], weights:[], recentFoods:[]};
+const initialState = {profile:null, entries:{}, activities:{}, customFoods:[], weights:[], recentFoods:[]};
 let state = loadState();
 let activeTab = 'home';
 let activeCategory = '全部';
@@ -323,6 +338,9 @@ function allFoods() { return [...FOOD_SEED,...(state.customFoods||[])]; }
 function esc(s) { return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n,d=0) { return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:d,minimumFractionDigits:d}); }
 function byDate(date=selectedDate) { return state.entries[date]||[]; }
+function activitiesByDate(date=selectedDate) { return (state.activities||{})[date]||[]; }
+function activityBurn(date=selectedDate) { return activitiesByDate(date).reduce((sum,item)=>sum+Number(item.kcal||0),0); }
+function exerciseCalories(met,minutes,weight=state.profile?.weight) { return Math.round(Math.max(0,(Number(met)-1)*3.5*Number(weight||0)/200*Number(minutes||0))); }
 function sums(items) { return items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0}); }
 function calcPlan(profile=state.profile) {
   if(!profile || Number(profile.age)<18) return null;
@@ -375,6 +393,7 @@ function render() {
   const root=document.getElementById('app');
   if(activeTab==='home') root.innerHTML=renderHome();
   if(activeTab==='foods') root.innerHTML=renderFoods();
+  if(activeTab==='activity') root.innerHTML=renderActivity();
   if(activeTab==='profile') root.innerHTML=renderProfile();
   bindView();
 }
@@ -387,7 +406,7 @@ function renderDayPicker() {
 }
 function renderHome() {
   if(!state.profile) return renderSetup();
-  const entries=byDate(), total=sums(entries), plan=calcPlan();
+  const entries=byDate(), total=sums(entries), plan=calcPlan(), burned=activityBurn(), net=total.k-burned;
   const target=plan?.target||0, pct=target?Math.min(total.k/target*100,100):0;
   const goalText=plan?`${fmt(target)} kcal`:'未设置';
   const macroTargets=plan?{p:plan.protein,f:plan.fat,c:plan.carbs}:null;
@@ -404,6 +423,7 @@ function renderHome() {
     ${renderDayPicker()}
     <div class="dashboard-layout"><div class="dashboard-main">
       <section class="card hero-card"><div class="hero-top"><div><div class="hero-label">今日已摄入</div><div class="hero-calories">${fmt(total.k)}<small>千卡</small></div></div><div class="hero-budget">${plan?'参考目标':'目标'}<strong>${goalText}</strong></div></div><div class="calorie-track"><div class="calorie-fill" style="width:${pct}%"></div></div><div class="hero-foot"><span>${status}</span><span>${plan?`${fmt(Math.max(0,target-total.k))} 千卡剩余`:Number(state.profile.age)<18?'可继续记录摄入':'完善资料后可估算'}</span></div></section>
+      <div class="energy-inline"><span>运动消耗 <strong>${fmt(burned)} kcal</strong> · 净摄入 <strong>${fmt(net)} kcal</strong></span><button class="text-button" data-action="goto-activity">＋ 记运动</button></div>
       <div class="macro-grid">${macroHtml}</div>
       <div class="section-heading"><h2>今天的餐次</h2><button class="text-button" data-action="goto-foods">＋ 添加食物</button></div>
       ${grouped.length?`<div class="meal-list">${grouped.map(({meal,items})=>`<section class="card meal-group"><div class="meal-group-title"><span>${meal}</span><span>${fmt(sums(items).k)} kcal</span></div>${items.map((x,i)=>`<div class="meal-entry"><div class="entry-emoji">${foodImage(x.foodId,x.name)}</div><div class="entry-info"><strong>${esc(x.name)}</strong><small>${fmt(x.grams)} 克 · ${meal}</small></div><div class="entry-kcal">${fmt(x.k)} kcal</div><button class="delete-entry" aria-label="删除${esc(x.name)}" data-delete="${esc(x.id)}">×</button></div>`).join('')}</section>`).join('')}</div>`:`<section class="card empty-card"><div class="empty-ill">🥢</div><strong>还没有记录这一餐</strong><p>吃了什么就记下来，不用追求完美。</p><div style="margin-top:13px"><button class="primary-button" data-action="goto-foods">记下第一口</button></div></section>`}
@@ -429,6 +449,37 @@ function renderFoodCards(foods) {
   if(activeCategory==='最近'&&!searchText) return `<section class="card empty-card"><div class="empty-ill">↻</div><strong>最近选过的食物会放在这里</strong><p>记录食物后，会按最近使用顺序保留 8 种。</p></section>`;
   return `<section class="card empty-card"><div class="empty-ill">🔎</div><strong>没有找到这个食物</strong><p>试试换个关键词，或录入包装上的营养信息。</p><div style="margin-top:12px"><button class="secondary-button" data-action="add-custom">添加自定义食物</button></div></section>`;
 }
+function renderActivity() {
+  if(!state.profile) return renderSetup();
+  const intake=sums(byDate()).k, burned=activityBurn(), net=intake-burned, plan=calcPlan(), activities=activitiesByDate();
+  return `<div class="page-heading"><div><div class="eyebrow">每日活动记录</div><h1>运动消耗</h1><p>记下运动时间，查看摄入、消耗和净摄入。</p></div><div class="date-chip">${dateLabel(selectedDate).replace('星期','周')}</div></div>
+    ${renderDayPicker()}
+    <section class="energy-grid"><div class="energy-stat"><span>食物摄入</span><strong>${fmt(intake)}<small> kcal</small></strong></div><div class="energy-stat"><span>运动消耗</span><strong>${fmt(burned)}<small> kcal</small></strong></div><div class="energy-stat"><span>净摄入</span><strong>${fmt(net)}<small> kcal</small></strong></div></section>
+    ${plan?`<p class="energy-target">每日摄入目标 ${fmt(plan.target)} kcal · 按饮食记录还剩 ${fmt(Math.max(0,plan.target-intake))} kcal</p>`:''}
+    <section class="card exercise-form-card"><div class="section-heading" style="margin-top:0"><h2>记一项运动</h2></div>
+      <div class="form-grid"><div class="field"><label for="activityType">运动类型</label><select id="activityType">${ACTIVITY_TYPES.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></div><div class="field"><label for="activityMinutes">时长（分钟）</label><input id="activityMinutes" type="number" min="1" max="600" step="1" inputmode="numeric" value="30"></div><div class="field full" id="manualExerciseField" style="display:none"><label for="activityManualKcal">运动消耗（千卡）</label><input id="activityManualKcal" type="number" min="1" max="5000" inputmode="numeric" placeholder="填写手表或运动器材记录"></div></div>
+      <div class="exercise-preview" id="exercisePreview"></div><button class="primary-button wide-button" data-action="add-exercise">保存运动</button>
+    </section>
+    <div class="section-heading"><h2>当天运动记录</h2><span class="note">${activities.length} 项</span></div>
+    ${activities.length?`<section class="card exercise-list">${activities.map(x=>`<div class="exercise-entry"><div class="exercise-symbol">↗</div><div class="entry-info"><strong>${esc(x.name)}</strong><small>${fmt(x.minutes)} 分钟${x.met?` · ${fmt(x.met,1)} MET`:''}</small></div><div class="entry-kcal">${fmt(x.kcal)} kcal</div><button class="delete-entry" aria-label="删除${esc(x.name)}" data-delete-exercise="${esc(x.id)}">×</button></div>`).join('')}</section>`:`<section class="card empty-card"><div class="empty-ill">🏃</div><strong>今天还没有运动记录</strong><p>有活动就记下来，消耗热量会计入当天汇总。</p></section>`}
+    <p class="note" style="margin-top:12px">运动消耗根据体重、运动类型和时长计算；“其他运动”可直接填写设备显示的热量。</p>`;
+}
+function updateExercisePreview() {
+  const select=document.getElementById('activityType'), minutesInput=document.getElementById('activityMinutes'), preview=document.getElementById('exercisePreview');
+  if(!select||!minutesInput||!preview) return;
+  const type=ACTIVITY_TYPES.find(x=>x.id===select.value)||ACTIVITY_TYPES[0], minutes=Math.max(0,Number(minutesInput.value||0)), manual=document.getElementById('activityManualKcal'), manualField=document.getElementById('manualExerciseField');
+  if(manualField) manualField.style.display=type.id==='other'?'grid':'none';
+  const kcal=type.id==='other'?Number(manual?.value||0):exerciseCalories(type.met,minutes);
+  preview.innerHTML=`<span>本次消耗</span><strong>${fmt(kcal)} kcal</strong>${type.id==='other'?'':`<small>${fmt(state.profile?.weight,1)} kg × ${fmt(minutes)} 分钟</small>`}`;
+}
+function addExerciseFromForm() {
+  const type=ACTIVITY_TYPES.find(x=>x.id===document.getElementById('activityType')?.value), minutes=Number(document.getElementById('activityMinutes')?.value||0);
+  if(!type||!minutes||minutes<1||minutes>600) return showToast('请输入 1–600 分钟的运动时长');
+  const manual=Number(document.getElementById('activityManualKcal')?.value||0), kcal=type.id==='other'?manual:exerciseCalories(type.met,minutes);
+  if(!kcal||kcal<1||kcal>5000) return showToast(type.id==='other'?'请填写运动消耗热量':'请完善体重资料后再记录运动');
+  const entry={id:crypto.randomUUID(),name:type.name,minutes,kcal,met:type.met||0,weight:Number(state.profile.weight),createdAt:new Date().toISOString()};
+  state.activities=state.activities||{};state.activities[selectedDate]=[...(state.activities[selectedDate]||[]),entry];save();render();showToast(`已记录 ${type.name} · ${fmt(kcal)} kcal`);
+}
 function renderProfile() {
   if(!state.profile) return renderSetup();
   const p=state.profile, bmi=bmiInfo(p), plan=calcPlan();
@@ -451,15 +502,22 @@ function bindView() {
     document.querySelectorAll('[data-food]').forEach(b=>b.addEventListener('click',()=>openFoodModal(b.dataset.food)));
     document.querySelectorAll('[data-action="add-custom"]').forEach(b=>b.addEventListener('click',openCustomFoodModal));
   });
-  document.querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;setTab('home');}));
+  document.querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;render();}));
   document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;render();}));
   document.querySelectorAll('[data-food]').forEach(b=>b.addEventListener('click',()=>openFoodModal(b.dataset.food)));
   document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{state.entries[selectedDate]=(state.entries[selectedDate]||[]).filter(x=>x.id!==b.dataset.delete);save();render();showToast('已删除这条记录');}));
+  document.querySelectorAll('[data-delete-exercise]').forEach(b=>b.addEventListener('click',()=>{state.activities[selectedDate]=(state.activities[selectedDate]||[]).filter(x=>x.id!==b.dataset.deleteExercise);save();render();showToast('已删除运动记录');}));
+  document.getElementById('activityType')?.addEventListener('change',updateExercisePreview);
+  document.getElementById('activityMinutes')?.addEventListener('input',updateExercisePreview);
+  document.getElementById('activityManualKcal')?.addEventListener('input',updateExercisePreview);
   document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-goal]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}));
   document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action)));
+  if(document.getElementById('activityType')) updateExercisePreview();
 }
 function handleAction(action) {
   if(action==='goto-foods') setTab('foods');
+  if(action==='goto-activity') setTab('activity');
+  if(action==='add-exercise') addExerciseFromForm();
   if(action==='edit-profile') openProfileModal();
   if(action==='save-profile') saveProfileFromForm();
   if(action==='add-custom') openCustomFoodModal();
@@ -530,14 +588,34 @@ function exportData() {
   const blob=new Blob([JSON.stringify({app:'饭点',version:1,exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`饭点备份-${today()}.json`;a.click();URL.revokeObjectURL(a.href);showToast('备份文件已导出');
 }
-function showInstallHelp() {
-  const msg=navigator.userAgent.includes('iPhone')?'在 Safari 打开网页后，点“分享”→“添加到主屏幕”。':'在浏览器菜单中选择“安装应用”或“添加到主屏幕”。';
-  if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt=null;}else showToast(msg);
+function installedAsApp() { return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }
+function syncInstallButton() {
+  const button=document.getElementById('installButton');if(!button)return;
+  if(installedAsApp()){button.innerHTML='✓ <span>已添加</span>';button.disabled=true;}
+  else {button.innerHTML='⇩ <span>添加到桌面</span>';button.disabled=false;}
+}
+async function showInstallHelp() {
+  if(installedAsApp()) return showToast('饭点已经添加到桌面');
+  if(deferredInstallPrompt){
+    const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    if(choice.outcome==='accepted') showToast('已开始添加到桌面');
+    syncInstallButton();return;
+  }
+  const isAppleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const title=isAppleMobile?'在 Safari 添加到主屏幕':'在浏览器添加到桌面';
+  const steps=isAppleMobile?'点 Safari 的“分享”按钮，再选“添加到主屏幕”。':'打开浏览器右上角菜单，选择“安装饭点”或“添加到主屏幕”。';
+  document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" data-close><section class="modal" role="dialog" aria-modal="true" aria-label="添加到桌面"><div class="modal-head"><div><div class="eyebrow">随时打开</div><h2>${title}</h2></div><button class="modal-close" data-close-button>×</button></div><div class="card" style="padding:15px"><p style="margin:0;color:var(--ink);font-size:13px;line-height:1.7">${steps}</p></div><div class="form-actions"><button class="primary-button wide-button" data-close-button>知道了</button></div></section></div>`;
+  document.querySelectorAll('[data-close-button]').forEach(b=>b.addEventListener('click',closeModal));
+  document.querySelector('.modal-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 }
 let deferredInstallPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;syncInstallButton();});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;syncInstallButton();showToast('饭点已添加到桌面');});
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 document.getElementById('profileShortcut').addEventListener('click',()=>setTab('profile'));
+document.getElementById('installButton').addEventListener('click',showInstallHelp);
 const importInput=document.createElement('input');importInput.type='file';importInput.id='importFile';importInput.accept='application/json,.json';importInput.hidden=true;document.body.append(importInput);
 importInput.addEventListener('change',async e=>{
   const file=e.target.files?.[0];if(!file)return;
@@ -546,4 +624,5 @@ importInput.addEventListener('change',async e=>{
   importInput.value='';
 });
 render();
+syncInstallButton();
 if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
