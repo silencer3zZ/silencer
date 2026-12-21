@@ -115,6 +115,19 @@ button { color: inherit; }
 .profile-avatar { width: 49px; height: 49px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.3); border-radius: 17px; background: rgba(255,255,255,.15); font-size: 20px; }
 .profile-banner h2 { margin: 0; font-size: 17px; }
 .profile-banner p { margin: 4px 0 0; color: #d0ddce; font-size: 11px; }
+.cloud-card { margin-top: 11px; }
+.cloud-heading { align-items: center; gap: 8px; margin-bottom: 12px; }
+.cloud-heading h2 { margin: 3px 0 0; font-size: 15px; }
+.cloud-status { max-width: 48%; color: var(--green); font-size: 10px; text-align: right; }
+.cloud-description { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.cloud-form { display: grid; gap: 10px; }
+.cloud-account { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: #f3f5ef; }
+.cloud-account span { color: var(--muted); font-size: 10px; }
+.cloud-account strong { overflow-wrap: anywhere; font-size: 12px; }
+.cloud-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.cloud-actions button { flex: 1; min-height: 39px; }
+.cloud-actions button:disabled { opacity: .55; cursor: default; }
+.cloud-note { margin: 11px 0 0; }
 .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 11px; }
 .stat-card { padding: 15px 12px; border-radius: 16px; background: white; }
 .stat-card span { display: block; color: var(--muted); font-size: 10px; }
