@@ -9,10 +9,11 @@
 - 从大锅菜、家常主食、家常菜、肉蛋豆、水果蔬菜、零食、饮料、乳品和熟食中搜索食物。
 - 内置食物带有对应的原创矢量小插画，离线显示；用户自定义食物按分类显示插画。
 - “最近”分类按最近记录顺序保留 8 种常选食物，便于重复记录固定搭配。
-- “大锅菜”分类排在“全部”后面，含米饭和常见食堂配菜；熟食增加缙云北门鸡肉摊及熙街周边的鸡肉、酥肉、串烫类选择。零食也补充了梅菜扣肉饼、肉松面包、米饼等日常选项。
+- “大锅菜”分类排在“全部”后面，含米饭、莴笋炒肉丝、水煮南瓜、炒土豆丝、红烧豆腐、番茄炒蛋、炒儿菜、黄瓜丁炒鸡丁和炝炒白菜等常见食堂配菜。熟食含缙云北门鸡肉摊及熙街周边的鸡肉、酥肉、串烫类选择；零食也补充了梅菜扣肉饼、肉松面包、米饼等日常选项。
+- “运动”页按运动类型、时长和体重估算消耗热量，也能手动填写手表或器材记录；每日汇总食物摄入、运动消耗和净摄入，可删除单条运动记录。
 - 用克数记录早餐、午餐、晚餐和加餐，自动换算热量、蛋白质、碳水和脂肪，并提示当天是否超过参考目标。
 - 添加包装食品或常吃食物的自定义营养信息，导入和导出 JSON 备份。
-- 最近 7 天记录、离线缓存、手机主屏幕入口。
+- 最近 7 天记录、离线缓存、页面顶部的“添加到桌面”入口和手机主屏幕安装说明。
 
 ## 在电脑上打开
 
@@ -27,7 +28,7 @@ py -m http.server 8000
 
 ## 发布成长期可访问的网址
 
-此目录是纯静态网页，可放到 GitHub Pages、Cloudflare Pages 或其他静态 HTTPS 托管服务。用 GitHub Pages 时，创建仓库并上传这些文件，在仓库 **Settings → Pages** 选择从 `main` 分支的根目录发布。发布后用手机打开 Pages 提供的 HTTPS 地址；Safari 选择“分享 → 添加到主屏幕”，Chrome 选择“安装应用”或“添加到主屏幕”。Service Worker 会缓存应用文件，之后离线也可以继续记录。
+此目录是纯静态网页，当前发布在 GitHub Pages。用手机打开 [饭点饮食记录](https://silencer3zz.github.io/silencer/)；页面顶部的“添加到桌面”会调用浏览器安装入口，或显示 Safari、Chrome 的添加说明。Service Worker 会缓存应用文件，之后离线也可以继续记录。
 
 ## 数值说明
 
@@ -47,6 +48,9 @@ BMI 的适用边界参考 [CDC 成人 BMI 分类](https://www.cdc.gov/bmi/adult-
 
 - [RoubingMENG/nutrition](https://github.com/RoubingMENG/nutrition)：单页、移动端友好、离线记录和每 100 克营养录入。
 - [pkirilin/food-diary](https://github.com/pkirilin/food-diary)：日摄入汇总、营养素统计和个人食物目录。
+- [Serkanbyx/fitness-tracker](https://github.com/Serkanbyx/fitness-tracker)：参考运动记录和 MET 活动强度估算思路。
+- [2024 Adult Compendium of Physical Activities](https://pacompendium.com/adult-compendium/)：运动代谢当量（MET）参考值；应用按 `(MET − 1) × 3.5 × 体重(kg) ÷ 200 × 分钟` 估算运动高于静息状态的额外消耗。
+- [MyFitnessPal：每日食物与运动记录](https://support.myfitnesspal.com/hc/en-us/articles/360032626011-How-MyFitnessPal-works)：参考按日记录饮食、运动和净摄入的常见交互。
 - [USDA FoodData Central](https://fdc.nal.usda.gov/)：可用于后续扩展食品营养数据查询。
 - [2018《中国居民膳食指南》附录食物成分表](https://www.by.gov.cn/qfgj/lszl/201805/15738128e4814656990e99ef3abaa4da/files/240a8732f9644ca5b3d0c724c21e300a.pdf)：红心甘薯营养数据参考。
 - [重庆医科大学缙云校区食堂介绍](https://m.027art.com/chongqingbenke/HTML/17419029.html)：介绍学雅食府、兰苑小食堂。
