@@ -12,3 +12,7 @@
 同时核对并调整了烤红薯（90 千卡/100 克，按美国农业部烤制可食部分）、骨汤米线（360 千卡/450 克，按熟米线、汤与少量配料组成）和方便面（455 千卡/泡好一袋 350 克）。方便面原目录的 665 千卡/份偏高；参考[日清一款原味杯面的每杯营养标签](https://www.nissinfoods.com/product/cup-noodles-4/cup-noodle-original/)并按常见袋装面量调整。不同品牌应以包装标签为准。
 
 新增水果的每 100 克热量参考[美国农业部 FoodData Central](https://fdc.nal.usda.gov/)数据库，并与[美国食品药品监督管理局的生鲜水果营养表](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version)核对。水果的默认克数都是去皮、去核等之后的可食重量。
+
+整果现在可输入个数，苹果 1 个按 180 克，香蕉 120 克，橙子 150 克，梨 165 克，草莓 18 克，猕猴桃 75 克，芒果 200 克，桃子 150 克，李子 75 克，樱桃 7 克，橘子 110 克，荔枝 15 克。这些是常见大小的可食重量，主要参考[美国食品药品监督管理局的常见食用份量](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version)；芒果的整果可食重量还参考了[美国农业部消费端食物重量资料](https://ers.usda.gov/sites/default/files/_laserfiche/publications/47570/8043_tb1927.pdf#page=73)。葡萄、蓝莓、西瓜、菠萝、哈密瓜和木瓜仍按克数记录。
+
+柚子以 1 瓣约 50 克可食果肉换算。其每 100 克为 43 千卡，依据[中国食物成分表的柚子条目](https://nlc.chinanutri.cn/fq/foodinfo/711.html)所列 179 千焦换算，每瓣约 22 千卡。瓣的大小有差异，50 克是用于快速记录的标准份量。

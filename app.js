@@ -51,24 +51,25 @@ const FOOD_SEED = [
   {id:'sausage',name:'火腿肠',cat:'肉蛋豆',k:212,p:12,f:16,c:5,g:40,e:'🌭'},
   {id:'luncheon',name:'午餐肉',cat:'肉蛋豆',k:260,p:12,f:23,c:2,g:50,e:'🥫'},
   {id:'shrimp',name:'虾仁（熟）',cat:'肉蛋豆',k:99,p:24,f:.3,c:0,g:100,e:'🦐'},
-  {id:'apple',name:'苹果',cat:'水果蔬菜',k:52,p:.3,f:.2,c:14,g:180,e:'🍎'},
-  {id:'banana',name:'香蕉',cat:'水果蔬菜',k:89,p:1.1,f:.3,c:23,g:120,e:'🍌'},
-  {id:'orange',name:'橙子',cat:'水果蔬菜',k:47,p:.9,f:.1,c:12,g:180,e:'🍊'},
+  {id:'apple',name:'苹果',cat:'水果蔬菜',k:52,p:.3,f:.2,c:14,g:180,u:'个',e:'🍎'},
+  {id:'banana',name:'香蕉',cat:'水果蔬菜',k:89,p:1.1,f:.3,c:23,g:120,u:'个',e:'🍌'},
+  {id:'orange',name:'橙子',cat:'水果蔬菜',k:47,p:.9,f:.1,c:12,g:150,u:'个',e:'🍊'},
   {id:'grapes',name:'葡萄',cat:'水果蔬菜',k:69,p:.7,f:.2,c:18,g:150,e:'🍇'},
   {id:'watermelon',name:'西瓜',cat:'水果蔬菜',k:30,p:.6,f:.2,c:7.6,g:250,e:'🍉'},
-  {id:'pear',name:'梨',cat:'水果蔬菜',k:57,p:.4,f:.1,c:15,g:180,e:'🍐'},
-  {id:'strawberry',name:'草莓',cat:'水果蔬菜',k:32,p:.7,f:.3,c:7.7,g:150,e:'🍓'},
-  {id:'kiwi',name:'猕猴桃',cat:'水果蔬菜',k:61,p:1.1,f:.5,c:14.7,g:100,e:'🥝'},
-  {id:'mango',name:'芒果',cat:'水果蔬菜',k:60,p:.8,f:.4,c:15,g:150,e:'🥭'},
+  {id:'pear',name:'梨',cat:'水果蔬菜',k:57,p:.4,f:.1,c:15,g:165,u:'个',e:'🍐'},
+  {id:'strawberry',name:'草莓',cat:'水果蔬菜',k:32,p:.7,f:.3,c:7.7,g:18,u:'个',e:'🍓'},
+  {id:'kiwi',name:'猕猴桃',cat:'水果蔬菜',k:61,p:1.1,f:.5,c:14.7,g:75,u:'个',e:'🥝'},
+  {id:'mango',name:'芒果',cat:'水果蔬菜',k:60,p:.8,f:.4,c:15,g:200,u:'个',e:'🥭'},
   {id:'pineapple',name:'菠萝',cat:'水果蔬菜',k:50,p:.5,f:.1,c:13.1,g:150,e:'🍍'},
-  {id:'peach',name:'桃子',cat:'水果蔬菜',k:39,p:.9,f:.3,c:9.5,g:150,e:'🍑'},
+  {id:'peach',name:'桃子',cat:'水果蔬菜',k:39,p:.9,f:.3,c:9.5,g:150,u:'个',e:'🍑'},
   {id:'blueberry',name:'蓝莓',cat:'水果蔬菜',k:57,p:.7,f:.3,c:14.5,g:100,e:'🫐'},
-  {id:'plum',name:'李子',cat:'水果蔬菜',k:46,p:.7,f:.3,c:11.4,g:130,e:'🍑'},
-  {id:'cherry',name:'樱桃',cat:'水果蔬菜',k:63,p:1.1,f:.2,c:16,g:150,e:'🍒'},
-  {id:'tangerine',name:'橘子',cat:'水果蔬菜',k:53,p:.8,f:.3,c:13.3,g:110,e:'🍊'},
+  {id:'plum',name:'李子',cat:'水果蔬菜',k:46,p:.7,f:.3,c:11.4,g:75,u:'个',e:'🍑'},
+  {id:'cherry',name:'樱桃',cat:'水果蔬菜',k:63,p:1.1,f:.2,c:16,g:7,u:'个',e:'🍒'},
+  {id:'tangerine',name:'橘子',cat:'水果蔬菜',k:53,p:.8,f:.3,c:13.3,g:110,u:'个',e:'🍊'},
   {id:'cantaloupe',name:'哈密瓜',cat:'水果蔬菜',k:34,p:.8,f:.2,c:8.2,g:200,e:'🍈'},
   {id:'papaya',name:'木瓜',cat:'水果蔬菜',k:43,p:.5,f:.3,c:10.8,g:150,e:'🍈'},
-  {id:'lychee',name:'荔枝',cat:'水果蔬菜',k:66,p:.8,f:.4,c:16.5,g:100,e:'🍒'},
+  {id:'lychee',name:'荔枝',cat:'水果蔬菜',k:66,p:.8,f:.4,c:16.5,g:15,u:'个',e:'🍒'},
+  {id:'pomelo',name:'柚子',cat:'水果蔬菜',k:43,p:.8,f:.2,c:9.5,g:50,u:'瓣',e:'🍊'},
   {id:'tomato',name:'番茄',cat:'水果蔬菜',k:18,p:.9,f:.2,c:3.9,g:150,e:'🍅'},
   {id:'cucumberraw',name:'黄瓜',cat:'水果蔬菜',k:15,p:.7,f:.1,c:3.6,g:150,e:'🥒'},
   {id:'lettuce',name:'生菜',cat:'水果蔬菜',k:15,p:1.4,f:.2,c:2.9,g:100,e:'🥬'},
@@ -229,6 +230,7 @@ function foodImage(foodId, label='食物', category='家常菜') {
     cantaloupe:`<path d="M11 26a17 17 0 0 0 34 0Z" fill="#d6b880" stroke="#a68c5b" stroke-width="1.5"/><path d="M15 26a13 13 0 0 0 26 0Z" fill="#f4b96e"/><path d="M25 29c2 3 4 3 6 0" fill="none" stroke="#fbe1a4" stroke-width="2"/>`,
     papaya:`<path d="M12 29c0-10 7-17 16-17s16 7 16 17-7 17-16 17-16-7-16-17Z" fill="#e8a15d" stroke="#b97842" stroke-width="1.5"/><path d="M16 29c0-8 5-13 12-13s12 5 12 13-5 13-12 13-12-5-12-13Z" fill="#f7c476"/><ellipse cx="28" cy="29" rx="7" ry="11" fill="#6d503a"/><g fill="#3e332d"><circle cx="25" cy="24" r="1.3"/><circle cx="30" cy="27" r="1.3"/><circle cx="27" cy="33" r="1.3"/></g>`,
     lychee:`${[[21,25],[35,29],[25,39]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#d98a7c" stroke="#b66661" stroke-width="1.3"/><path d="M${x-3} ${y-2}l4 2-2 3" fill="none" stroke="#f2b6a2" stroke-width="1.2"/>`).join('')}<path d="M27 17c1-5 5-8 10-8" fill="none" stroke="#668f51" stroke-width="2"/>`,
+    pomelo:`<circle cx="28" cy="29" r="19" fill="#e8d985" stroke="#aaa65e" stroke-width="1.5"/><circle cx="28" cy="29" r="15" fill="#fff7dd"/><circle cx="28" cy="29" r="12" fill="#f8bba4"/><circle cx="28" cy="29" r="2" fill="#fff2db"/>${Array.from({length:8},(_,i)=>`<path d="M28 29l${(28+12*Math.cos(i*Math.PI/4)).toFixed(1)} ${(29+12*Math.sin(i*Math.PI/4)).toFixed(1)}" stroke="#fff2db" stroke-width="1.5"/>`).join('')}<path d="M28 10c2-4 6-6 10-4-1 4-5 7-10 7" fill="#82a963"/>`,
     tomato:`<path d="M28 17c-10-7-19 1-17 13 1 9 7 15 17 15s16-6 17-15c2-12-7-20-17-13Z" fill="#ef6952" stroke="#c34e41" stroke-width="1.5"/><path d="m28 18-2-8 5 5 7-4-3 7 7 2-9 1-5 6-1-7-8 1Z" fill="#75a65e"/>`,
     cucumberraw:`<path d="M15 13c6-5 19-4 25 2 5 5 4 18-2 24-6 6-19 5-25-1-6-6-5-19 2-25Z" fill="#8fbd68" stroke="#66904d" stroke-width="1.5"/><path d="M18 19c6-4 15-4 20 1" fill="none" stroke="#c8df9b" stroke-width="3" stroke-linecap="round"/><g fill="#e6e7a4"><circle cx="23" cy="30" r="1.2"/><circle cx="30" cy="34" r="1.2"/><circle cx="35" cy="27" r="1.2"/></g>`,
     lettuce:`<path d="M29 14c-5-9-14-3-12 4-9-3-12 7-5 12-6 7 3 14 9 10 2 9 12 8 14 1 8 5 15-4 10-10 7-6 0-15-7-13-1-8-11-11-15-4Z" fill="#85ad69" stroke="#668d52" stroke-width="1.5"/><path d="M28 17v24m0-16-8-6m8 13 9-8m-9 15-7-5" fill="none" stroke="#c7dba1" stroke-width="2" stroke-linecap="round"/>`
@@ -533,6 +535,15 @@ async function cloudSignOut() {
 function allFoods() { return [...FOOD_SEED,...(state.customFoods||[])]; }
 function esc(s) { return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n,d=0) { return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:d,minimumFractionDigits:d}); }
+function foodCountUnit(food) { return food.u==='个'||food.u==='瓣'?food.u:null; }
+function foodAmountGrams(food,amount) { return Number(amount)*(foodCountUnit(food)?Number(food.g):1); }
+function entryAmountLabel(entry) {
+  if((entry.unit==='个'||entry.unit==='瓣')&&Number(entry.quantity)>0) {
+    const quantity=Number(entry.quantity);
+    return `${fmt(quantity,Number.isInteger(quantity)?0:1)} ${entry.unit}（约 ${fmt(entry.grams)} 克）`;
+  }
+  return `${fmt(entry.grams)} 克`;
+}
 function byDate(date=selectedDate) { return state.entries[date]||[]; }
 function activitiesByDate(date=selectedDate) { return (state.activities||{})[date]||[]; }
 function activityBurn(date=selectedDate) { return activitiesByDate(date).reduce((sum,item)=>sum+Number(item.kcal||0),0); }
@@ -624,7 +635,7 @@ function renderHome() {
       <div class="energy-inline"><span>运动消耗 <strong>${fmt(burned)} kcal</strong> · 净摄入 <strong>${fmt(net)} kcal</strong></span><button class="text-button" data-action="goto-activity">＋ 记运动</button></div>
       <div class="macro-grid">${macroHtml}</div>
       <div class="section-heading"><h2>今天的餐次</h2><button class="text-button" data-action="goto-foods">＋ 添加食物</button></div>
-      ${grouped.length?`<div class="meal-list">${grouped.map(({meal,items})=>`<section class="card meal-group"><div class="meal-group-title"><span>${meal}</span><span>${fmt(sums(items).k)} kcal</span></div>${items.map((x,i)=>`<div class="meal-entry"><div class="entry-emoji">${foodImage(x.foodId,x.name)}</div><div class="entry-info"><strong>${esc(x.name)}</strong><small>${fmt(x.grams)} 克 · ${meal}</small></div><div class="entry-kcal">${fmt(x.k)} kcal</div><button class="delete-entry" aria-label="删除${esc(x.name)}" data-delete="${esc(x.id)}">×</button></div>`).join('')}</section>`).join('')}</div>`:`<section class="card empty-card"><div class="empty-ill">🥢</div><strong>还没有记录这一餐</strong><p>吃了什么就记下来，不用追求完美。</p><div style="margin-top:13px"><button class="primary-button" data-action="goto-foods">记下第一口</button></div></section>`}
+      ${grouped.length?`<div class="meal-list">${grouped.map(({meal,items})=>`<section class="card meal-group"><div class="meal-group-title"><span>${meal}</span><span>${fmt(sums(items).k)} kcal</span></div>${items.map((x,i)=>`<div class="meal-entry"><div class="entry-emoji">${foodImage(x.foodId,x.name)}</div><div class="entry-info"><strong>${esc(x.name)}</strong><small>${entryAmountLabel(x)} · ${meal}</small></div><div class="entry-kcal">${fmt(x.k)} kcal</div><button class="delete-entry" aria-label="删除${esc(x.name)}" data-delete="${esc(x.id)}">×</button></div>`).join('')}</section>`).join('')}</div>`:`<section class="card empty-card"><div class="empty-ill">🥢</div><strong>还没有记录这一餐</strong><p>吃了什么就记下来，不用追求完美。</p><div style="margin-top:13px"><button class="primary-button" data-action="goto-foods">记下第一口</button></div></section>`}
       ${plan?`<div class="recommendation"><strong>今日小结</strong>${esc(plan.note)}。这些数字只是估算参考，外食做法和份量会让实际值有所不同。</div>`:''}
     </div><aside class="dashboard-side"><div class="section-heading" style="margin-top:0"><h2>身体数据</h2><button class="text-button" data-action="edit-profile">编辑</button></div><div class="stats-grid"><div class="stat-card"><span>身高</span><strong>${fmt(state.profile.height)}<small> cm</small></strong></div><div class="stat-card"><span>体重</span><strong>${fmt(state.profile.weight,1)}<small> kg</small></strong></div><div class="stat-card"><span>BMI</span><strong>${fmt(bmi.bmi,1)}<small>${bmi.label?' · '+bmi.label:''}</small></strong></div></div><p class="note">BMI 是筛查参考值，不直接代表体脂或整体健康状况。${Number(state.profile.age)<20?'未满 20 岁时需结合年龄和性别百分位解释。':''}</p></aside></div>`;
 }
@@ -643,7 +654,7 @@ function renderFoods() {
     <div class="food-list">${renderFoodCards(foods)}</div>`;
 }
 function renderFoodCards(foods) {
-  if(foods.length) return foods.map(f=>`<article class="food-card"><div class="food-emoji">${foodImage(f.id,f.name,f.cat)}</div><div class="food-copy"><strong>${esc(f.name)}</strong><small>${esc(f.cat)} · 常见份量 ${fmt(f.g)} 克</small></div><div class="food-energy"><span>${fmt(f.k*f.g/100)}<small>kcal / 份</small></span><button class="add-food" aria-label="记录${esc(f.name)}" data-food="${esc(f.id)}">＋</button></div></article>`).join('');
+  if(foods.length) return foods.map(f=>{const unit=foodCountUnit(f);return `<article class="food-card"><div class="food-emoji">${foodImage(f.id,f.name,f.cat)}</div><div class="food-copy"><strong>${esc(f.name)}</strong><small>${esc(f.cat)} · ${unit?`1 ${unit}约 ${fmt(f.g)} 克可食部`:`常见份量 ${fmt(f.g)} 克`}</small></div><div class="food-energy"><span>${fmt(f.k*f.g/100)}<small>kcal / ${unit||'份'}</small></span><button class="add-food" aria-label="记录${esc(f.name)}" data-food="${esc(f.id)}">＋</button></div></article>`;}).join('');
   if(activeCategory==='最近'&&!searchText) return `<section class="card empty-card"><div class="empty-ill">↻</div><strong>最近选过的食物会放在这里</strong><p>记录食物后，会按最近使用顺序保留 8 种。</p></section>`;
   return `<section class="card empty-card"><div class="empty-ill">🔎</div><strong>没有找到这个食物</strong><p>试试换个关键词，或录入包装上的营养信息。</p><div style="margin-top:12px"><button class="secondary-button" data-action="add-custom">添加自定义食物</button></div></section>`;
 }
@@ -834,17 +845,21 @@ function openProfileModal() {
 }
 function openFoodModal(foodId) {
   const food=allFoods().find(f=>f.id===foodId);if(!food)return;
+  const unit=foodCountUnit(food), defaultAmount=unit?1:food.g;
+  const minAmount=unit==='个'?0.5:1, maxAmount=unit?500:5000;
   const hour=new Date().getHours(), suggestedMeal=hour<10?'早餐':hour<15?'午餐':hour<18?'加餐':'晚餐';
   document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" data-close><section class="modal" role="dialog" aria-modal="true" aria-label="记录${esc(food.name)}"><div class="modal-head"><div><div class="eyebrow">记录到 ${dateLabel(selectedDate).replace('星期','周')}</div></div><button class="modal-close" data-close-button>×</button></div>
-    <div class="food-modal-title"><div class="food-emoji">${foodImage(food.id,food.name,food.cat)}</div><div><h2>${esc(food.name)}</h2><p>参考：每 100 克 ${fmt(food.k)} 千卡</p></div></div>
-    <div class="form-grid"><div class="field"><label for="foodGrams">吃了多少</label><input id="foodGrams" type="number" min="1" max="5000" step="1" inputmode="decimal" value="${food.g}"></div><div class="field"><label for="foodMeal">餐次</label><select id="foodMeal">${MEALS.map(m=>`<option ${m===suggestedMeal?'selected':''}>${m}</option>`).join('')}</select></div></div>
+    <div class="food-modal-title"><div class="food-emoji">${foodImage(food.id,food.name,food.cat)}</div><div><h2>${esc(food.name)}</h2><p>${unit?`1 ${unit}约 ${fmt(food.g)} 克可食部 · ${fmt(food.k*food.g/100)} 千卡`:`参考：每 100 克 ${fmt(food.k)} 千卡`}</p></div></div>
+    <div class="form-grid"><div class="field"><label for="foodAmount">吃了多少（${unit||'克'}）</label><input id="foodAmount" type="number" min="${minAmount}" max="${maxAmount}" step="${unit==='个'?'.5':'1'}" inputmode="${unit==='瓣'?'numeric':'decimal'}" value="${defaultAmount}"></div><div class="field"><label for="foodMeal">餐次</label><select id="foodMeal">${MEALS.map(m=>`<option ${m===suggestedMeal?'selected':''}>${m}</option>`).join('')}</select></div></div>
     <div class="nutrition-preview"><div><small>热量</small><strong id="previewK">— kcal</strong></div><div><small>蛋白质</small><strong id="previewP">— g</strong></div><div><small>碳水</small><strong id="previewC">— g</strong></div><div><small>脂肪</small><strong id="previewF">— g</strong></div></div>
-    <button class="primary-button wide-button" data-add-entry>加入今日记录</button><p class="note" style="margin-bottom:0">可按包装标签或称重结果调整克数，数值会按份量换算。</p></section></div>`;
-  const update=()=>{const ratio=Number(document.getElementById('foodGrams').value||0)/100;document.getElementById('previewK').textContent=`${fmt(food.k*ratio)} kcal`;document.getElementById('previewP').textContent=`${fmt(food.p*ratio,1)} g`;document.getElementById('previewC').textContent=`${fmt(food.c*ratio,1)} g`;document.getElementById('previewF').textContent=`${fmt(food.f*ratio,1)} g`;};
-  update();document.getElementById('foodGrams').addEventListener('input',update);
+    <button class="primary-button wide-button" data-add-entry>加入今日记录</button><p class="note" style="margin-bottom:0">${unit?`按标准大小换算，每${unit}约 ${fmt(food.g)} 克可食部。`:'可按包装标签或称重结果调整克数，数值会按份量换算。'}</p></section></div>`;
+  const update=()=>{const ratio=foodAmountGrams(food,document.getElementById('foodAmount').value||0)/100;document.getElementById('previewK').textContent=`${fmt(food.k*ratio)} kcal`;document.getElementById('previewP').textContent=`${fmt(food.p*ratio,1)} g`;document.getElementById('previewC').textContent=`${fmt(food.c*ratio,1)} g`;document.getElementById('previewF').textContent=`${fmt(food.f*ratio,1)} g`;};
+  update();document.getElementById('foodAmount').addEventListener('input',update);
   document.querySelector('[data-add-entry]').addEventListener('click',()=>{
-    const grams=Number(document.getElementById('foodGrams').value);if(!grams||grams<1)return showToast('请填写有效份量');const r=grams/100;
-    const entry={id:crypto.randomUUID(),foodId:food.id,name:food.name,emoji:food.emoji,grams,meal:document.getElementById('foodMeal').value,k:food.k*r,p:food.p*r,f:food.f*r,c:food.c*r,createdAt:new Date().toISOString()};
+    const amount=Number(document.getElementById('foodAmount').value);
+    if(!Number.isFinite(amount)||amount<minAmount||amount>maxAmount||(unit==='瓣'&&!Number.isInteger(amount))||(unit==='个'&&!Number.isInteger(amount*2))) return showToast(unit==='瓣'?'请输入完整的瓣数':unit==='个'?'请输入整数或半个':'请填写有效份量');
+    const grams=foodAmountGrams(food,amount),r=grams/100;
+    const entry={id:crypto.randomUUID(),foodId:food.id,name:food.name,emoji:food.emoji,grams,quantity:unit?amount:undefined,unit:unit||undefined,meal:document.getElementById('foodMeal').value,k:food.k*r,p:food.p*r,f:food.f*r,c:food.c*r,createdAt:new Date().toISOString()};
     state.entries[selectedDate]=[...(state.entries[selectedDate]||[]),entry];
     state.recentFoods=[food.id,...(state.recentFoods||[]).filter(id=>id!==food.id)].slice(0,8);
     save();closeModal();setTab('home');showToast(`已记下 ${food.name}`);
