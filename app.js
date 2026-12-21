@@ -328,12 +328,179 @@ let activeCategory = '全部';
 let searchText = '';
 let selectedDate = today();
 let toastTimer;
+const CLOUD_SESSION_KEY='fandian-cloud-session';
+const CLOUD_META_KEY='fandian-cloud-meta';
+let cloudSession=loadCloudSession();
+let cloudStatus=cloudSession?'准备连接云端':'未登录';
+let cloudBusy=false;
+let cloudTimer=null;
+let applyingCloudData=false;
 
 function loadState() {
   try { return {...initialState,...JSON.parse(localStorage.getItem('fandian-state')||'{}')}; }
   catch { return structuredClone(initialState); }
 }
-function save() { localStorage.setItem('fandian-state',JSON.stringify(state)); }
+function save() {
+  localStorage.setItem('fandian-state',JSON.stringify(state));
+  if(!applyingCloudData && cloudSession) scheduleCloudSync();
+}
+function loadCloudSession() {
+  try { return JSON.parse(localStorage.getItem(CLOUD_SESSION_KEY)||'null'); }
+  catch { return null; }
+}
+function saveCloudSession() {
+  if(cloudSession) localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify(cloudSession));
+  else localStorage.removeItem(CLOUD_SESSION_KEY);
+}
+function cloudConfig() {
+  const config=window.FANDIAN_SUPABASE||{};
+  if(!config.url||!config.publishableKey) throw new Error('云同步配置缺少项目 URL 或 Publishable key');
+  return {url:String(config.url).replace(/\/$/,''),key:config.publishableKey};
+}
+async function cloudRequest(path,{method='GET',body,session=cloudSession,headers={}}={}) {
+  const {url,key}=cloudConfig();
+  const requestHeaders={apikey:key,Accept:'application/json',...headers};
+  if(body!==undefined) requestHeaders['Content-Type']='application/json';
+  if(session?.access_token) requestHeaders.Authorization=`Bearer ${session.access_token}`;
+  let response;
+  try {
+    response=await fetch(`${url}${path}`,{method,headers:requestHeaders,body:body===undefined?undefined:JSON.stringify(body)});
+  } catch { throw new Error('连接云端失败，请检查网络后重试'); }
+  const raw=await response.text();
+  let data={};
+  try { data=raw?JSON.parse(raw):{}; } catch { data={message:raw}; }
+  if(!response.ok) {
+    const message=String(data.msg||data.message||data.error_description||data.error||'');
+    if(/invalid login credentials/i.test(message)) throw new Error('邮箱或密码不正确');
+    if(/email not confirmed/i.test(message)) throw new Error('请先打开邮箱中的验证邮件，再登录');
+    if(/already registered|user already exists/i.test(message)) throw new Error('这个邮箱已注册，请直接登录');
+    if(response.status===404||/relation .* does not exist|could not find the table/i.test(message)) throw new Error('云端数据表还没创建，请先运行 supabase/schema.sql');
+    throw new Error(message||`云端请求失败（${response.status}）`);
+  }
+  return data;
+}
+async function validCloudSession() {
+  if(!cloudSession) throw new Error('请先登录云同步账号');
+  if(Number(cloudSession.expiresAt||0)>Date.now()+60000) return cloudSession;
+  if(!cloudSession.refresh_token) throw new Error('登录已过期，请重新登录');
+  const refreshed=await cloudRequest('/auth/v1/token?grant_type=refresh_token',{method:'POST',session:null,body:{refresh_token:cloudSession.refresh_token}});
+  cloudSession={...refreshed,expiresAt:Date.now()+Number(refreshed.expires_in||3600)*1000};
+  saveCloudSession();
+  return cloudSession;
+}
+function accountEmail() { return cloudSession?.user?.email||''; }
+function stateSnapshot(value=state) { return JSON.stringify({...initialState,...value}); }
+function cloudMeta() {
+  try { return JSON.parse(localStorage.getItem(CLOUD_META_KEY)||'null'); }
+  catch { return null; }
+}
+function saveCloudMeta(updatedAt,snapshot=stateSnapshot()) {
+  localStorage.setItem(CLOUD_META_KEY,JSON.stringify({userId:cloudSession?.user?.id,updatedAt,snapshot}));
+}
+function hasLocalRecords() {
+  return Boolean(state.profile||Object.values(state.entries||{}).some(items=>items?.length)||Object.values(state.activities||{}).some(items=>items?.length)||(state.customFoods||[]).length||(state.weights||[]).length);
+}
+function applyCloudState(remote) {
+  applyingCloudData=true;
+  state={...initialState,...(remote||{})};
+  localStorage.setItem('fandian-state',JSON.stringify(state));
+  applyingCloudData=false;
+}
+function scheduleCloudSync() {
+  if(!cloudSession) return;
+  clearTimeout(cloudTimer);
+  cloudStatus='有更改，等待同步';
+  cloudTimer=setTimeout(()=>syncCloudData(),900);
+}
+async function uploadCloudState(session,updatedAt=null) {
+  const snapshot=stateSnapshot();
+  const payload=JSON.parse(snapshot);
+  const rows=await cloudRequest('/rest/v1/fandian_user_data?on_conflict=user_id',{
+    method:'POST',session,headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+    body:{user_id:session.user.id,data:payload,...(updatedAt?{updated_at:updatedAt}:{})}
+  });
+  const row=Array.isArray(rows)?rows[0]:rows;
+  saveCloudMeta(row?.updated_at||new Date().toISOString(),snapshot);
+  cloudStatus='已同步到云端';
+  return snapshot;
+}
+async function syncCloudData({manual=false}={}) {
+  if(!cloudSession||cloudBusy) return;
+  cloudBusy=true;
+  if(manual) cloudStatus='正在同步…';
+  try {
+    const session=await validCloudSession();
+    const query=new URLSearchParams({select:'data,updated_at',user_id:`eq.${session.user.id}`});
+    const rows=await cloudRequest(`/rest/v1/fandian_user_data?${query}`,{session});
+    const row=rows?.[0]||null, meta=cloudMeta(), local=stateSnapshot();
+    if(!row) {
+      await uploadCloudState(session);
+    } else {
+      const remoteState={...initialState,...row.data}, remote=stateSnapshot(remoteState);
+      const sameAccount=meta?.userId===session.user.id;
+      const localChanged=sameAccount&&meta.snapshot!==local;
+      const cloudChanged=sameAccount&&meta.updatedAt!==row.updated_at;
+      if(sameAccount&&localChanged&&cloudChanged) {
+        const useCloud=window.confirm('本机和云端都出现了新记录。点击“确定”使用云端内容覆盖本机；点击“取消”把本机内容上传并覆盖云端。');
+        if(useCloud) { applyCloudState(remoteState); saveCloudMeta(row.updated_at,remote); cloudStatus='已载入云端记录'; }
+        else await uploadCloudState(session,row.updated_at);
+      } else if(sameAccount&&localChanged) {
+        await uploadCloudState(session,row.updated_at);
+      } else if(sameAccount&&cloudChanged) {
+        applyCloudState(remoteState);saveCloudMeta(row.updated_at,remote);cloudStatus='已载入其他设备的新记录';
+      } else if(sameAccount&&!cloudChanged) {
+        cloudStatus='已同步到云端';
+      } else if(!hasLocalRecords()||local===remote) {
+        applyCloudState(remoteState); saveCloudMeta(row.updated_at,remote); cloudStatus='已载入云端记录';
+      } else {
+        const useCloud=window.confirm('这台设备和云端都有饮食记录。点击“确定”下载云端并覆盖本机；点击“取消”保留本机并上传到云端。');
+        if(useCloud) { applyCloudState(remoteState); saveCloudMeta(row.updated_at,remote); cloudStatus='已载入云端记录'; }
+        else await uploadCloudState(session,row.updated_at);
+      }
+    }
+  } catch(error) {
+    cloudStatus=error.message||'云端同步失败';
+    if(manual) showToast(cloudStatus);
+  } finally {
+    cloudBusy=false;
+    if(activeTab==='profile') render();
+    else if(cloudStatus==='已载入云端记录') render();
+  }
+}
+function cloudFormValues() {
+  return {email:document.getElementById('cloudEmail')?.value.trim()||'',password:document.getElementById('cloudPassword')?.value||''};
+}
+async function cloudSignUp() {
+  const {email,password}=cloudFormValues();
+  if(!email||!email.includes('@')) return showToast('请填写有效邮箱');
+  if(password.length<6) return showToast('密码至少需要 6 位');
+  cloudBusy=true;cloudStatus='正在创建账号…';render();
+  try {
+    const redirectTo=`${location.origin}${location.pathname}`;
+    const data=await cloudRequest(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`,{method:'POST',session:null,body:{email,password}});
+    if(!data.access_token) {cloudStatus='已注册，请查收邮箱完成验证后登录';showToast('注册成功，请查收邮箱验证');}
+    else {
+      cloudSession={...data,expiresAt:Date.now()+Number(data.expires_in||3600)*1000};saveCloudSession();
+      cloudStatus='账号已创建';cloudBusy=false;await syncCloudData();
+    }
+  } catch(error) {cloudStatus=error.message;showToast(cloudStatus);}
+  finally {cloudBusy=false;render();}
+}
+async function cloudSignIn() {
+  const {email,password}=cloudFormValues();
+  if(!email||!password) return showToast('请输入邮箱和密码');
+  cloudBusy=true;cloudStatus='正在登录…';render();
+  try {
+    const data=await cloudRequest('/auth/v1/token?grant_type=password',{method:'POST',session:null,body:{email,password}});
+    cloudSession={...data,expiresAt:Date.now()+Number(data.expires_in||3600)*1000};saveCloudSession();
+    cloudStatus='登录成功';cloudBusy=false;await syncCloudData();
+  } catch(error) {cloudStatus=error.message;showToast(cloudStatus);}
+  finally {cloudBusy=false;render();}
+}
+async function cloudSignOut() {
+  if(cloudSession?.access_token) cloudRequest('/auth/v1/logout',{method:'POST'}).catch(()=>{});
+  cloudSession=null;saveCloudSession();localStorage.removeItem(CLOUD_META_KEY);cloudStatus='已退出云同步';render();showToast('已退出云同步，当前设备记录仍保留');
+}
 function allFoods() { return [...FOOD_SEED,...(state.customFoods||[])]; }
 function esc(s) { return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n,d=0) { return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:d,minimumFractionDigits:d}); }
@@ -480,12 +647,19 @@ function addExerciseFromForm() {
   const entry={id:crypto.randomUUID(),name:type.name,minutes,kcal,met:type.met||0,weight:Number(state.profile.weight),createdAt:new Date().toISOString()};
   state.activities=state.activities||{};state.activities[selectedDate]=[...(state.activities[selectedDate]||[]),entry];save();render();showToast(`已记录 ${type.name} · ${fmt(kcal)} kcal`);
 }
+function renderCloudSyncCard() {
+  const signedIn=Boolean(cloudSession?.user?.id);
+  return `<section class="card cloud-card"><div class="section-heading cloud-heading" style="margin-top:0"><div><div class="eyebrow">换设备继续记录</div><h2>账号云同步</h2></div><span class="cloud-status">${esc(cloudStatus)}</span></div>
+    ${signedIn?`<div class="cloud-account"><span>当前账号</span><strong>${esc(accountEmail())}</strong></div><div class="cloud-actions"><button class="secondary-button" data-action="cloud-sync" ${cloudBusy?'disabled':''}>↻ 立即同步</button><button class="text-button" data-action="cloud-logout">退出账号</button></div>`:`<p class="cloud-description">用同一个邮箱账号登录 iPhone 和安卓，饮食、运动与身体资料就能在两台设备间同步。</p><div class="cloud-form"><div class="field"><label for="cloudEmail">邮箱</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="cloudPassword">密码</label><input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 位"></div></div><div class="cloud-actions"><button class="primary-button" data-action="cloud-login" ${cloudBusy?'disabled':''}>登录</button><button class="secondary-button" data-action="cloud-signup" ${cloudBusy?'disabled':''}>注册并同步</button></div>`}
+    <p class="note cloud-note">未登录时数据只保存在本机；登录后，资料和饮食、运动记录会同步到你的 Supabase 项目（东京区域）。退出账号不会删除本机记录。</p></section>`;
+}
 function renderProfile() {
-  if(!state.profile) return renderSetup();
+  if(!state.profile) return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>登录已有账号可以恢复其他设备上的记录。</p></div></div>${renderCloudSyncCard()}${renderSetup()}`;
   const p=state.profile, bmi=bmiInfo(p), plan=calcPlan();
   const goalLabels={减脂:'温和减脂',增肌:'增肌参考',保持不变:'维持现状'};
-  return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>数据保存在当前设备的浏览器中。</p></div></div>
+  return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>可保存在本机，也可登录账号同步到其他设备。</p></div></div>
     <section class="profile-banner"><div class="profile-avatar">${esc((p.name||'我').slice(0,1))}</div><div><h2>${esc(p.name||'饭友')}</h2><p>${fmt(p.age)} 岁 · ${esc(goalLabels[p.goal]||p.goal)}</p></div></section>
+    ${renderCloudSyncCard()}
     <div class="stats-grid"><div class="stat-card"><span>身高</span><strong>${fmt(p.height)}<small> cm</small></strong></div><div class="stat-card"><span>体重</span><strong>${fmt(p.weight,1)}<small> kg</small></strong></div><div class="stat-card"><span>BMI</span><strong>${fmt(bmi.bmi,1)}<small>${bmi.label?' · '+bmi.label:''}</small></strong></div></div>
     ${plan?`<div class="card" style="margin-top:11px"><div class="section-heading" style="margin:0 0 12px"><h2>每日摄入参考</h2></div><div class="macro-value">${fmt(plan.target)} <small>千卡 / 天</small></div><p class="note">估算维持量约 ${fmt(plan.maintenance)} 千卡。${esc(plan.note)}。</p></div>`:`<div class="warning-box" style="margin-top:11px">未满 18 岁不自动生成成人热量目标。可以继续记录饮食；如需体重管理计划，请和监护人及专业人员一起制定。</div>`}
     <div class="section-heading"><h2>数据与设置</h2></div><div class="settings-list"><button class="setting-row" data-action="edit-profile"><span>修改身体数据与目标</span><span>›</span></button><button class="setting-row" data-action="add-custom"><span>添加自己的食物</span><span>›</span></button><button class="setting-row" data-action="export"><span>导出数据备份</span><span>↓</span></button><button class="setting-row" data-action="import"><span>导入数据备份</span><span>↑</span></button><button class="setting-row" data-action="install"><span>添加到手机主屏幕</span><span>＋</span></button></div>
@@ -525,6 +699,10 @@ function handleAction(action) {
   if(action==='export') exportData();
   if(action==='import') document.getElementById('importFile').click();
   if(action==='install') showInstallHelp();
+  if(action==='cloud-signup') cloudSignUp();
+  if(action==='cloud-login') cloudSignIn();
+  if(action==='cloud-logout') cloudSignOut();
+  if(action==='cloud-sync') syncCloudData({manual:true});
 }
 function readProfileForm() {
   const goal=document.querySelector('[data-goal].selected')?.dataset.goal||state.profile?.goal||'保持不变';
@@ -625,4 +803,8 @@ importInput.addEventListener('change',async e=>{
 });
 render();
 syncInstallButton();
+if(cloudSession) { cloudStatus='正在连接云端…'; syncCloudData(); }
+window.addEventListener('online',()=>{if(cloudSession)syncCloudData();});
+window.addEventListener('focus',()=>{if(cloudSession)syncCloudData();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudSession)syncCloudData();});
 if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
