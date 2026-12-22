@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
 import { Calendar } from '@capacitor/calendar';
 import { HealthFitness } from '@capacitor/health-fitness';
 
@@ -67,9 +67,11 @@ async function readSteps(dateString) {
       });
       return { steps: parseStepResults(results), source: 'Android Health Connect' };
     } catch (healthConnectError) {
+      const now=new Date(); now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+      if(dateString!==now.toISOString().slice(0,10)) throw new Error('硬件计步器无法补读往日步数，可手动填写');
       try {
         const result = await StepCounter.readSteps();
-        return { steps: Number(result.steps || 0), source: '手机计步传感器（本次开机累计）', partial: true };
+        return { steps: Number(result.steps || 0), source: '手机计步传感器（本次开机累计）', partial: true, boot:result.boot??-1 };
       } catch (sensorError) {
         throw new Error(sensorError?.message || healthConnectError?.message || '没有可用的 Android 计步来源');
       }
@@ -120,6 +122,9 @@ async function createCalendarReminder({ title, startDate, endDate }) {
 
 window.FandianNativeBridge = {
   isNative: Capacitor.isNativePlatform(),
+  updates: Capacitor.getPlatform()==='android' ? registerPlugin('WebUpdates') : null,
+  vision: Capacitor.getPlatform()==='android' ? registerPlugin('FoodVision') : null,
+  cloudPhoto: (key, data) => CapacitorHttp.post({url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},data,disableRedirects:true,connectTimeout:10000,readTimeout:45000}),
   platform: Capacitor.getPlatform(),
   readSteps,
   createCalendarReminder,

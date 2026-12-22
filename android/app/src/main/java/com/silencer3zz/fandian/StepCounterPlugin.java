@@ -23,7 +23,7 @@ import com.getcapacitor.annotation.PermissionCallback;
     }
 )
 public class StepCounterPlugin extends Plugin implements SensorEventListener {
-    private PluginCall pendingCall;
+    private volatile PluginCall pendingCall;
     private SensorManager sensorManager;
 
     @PluginMethod
@@ -56,10 +56,15 @@ public class StepCounterPlugin extends Plugin implements SensorEventListener {
             return;
         }
         pendingCall = call;
-        if (!sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)) {
+        if (!sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL, new android.os.Handler(android.os.Looper.getMainLooper()))) {
             pendingCall = null;
             call.reject("无法启动手机计步传感器");
+            return;
         }
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{
+            if(pendingCall==call){pendingCall=null;sensorManager.unregisterListener(this);call.reject("暂未收到计步数据，请走几步后重试");}
+        },15000);
+
     }
 
     @Override
@@ -70,6 +75,7 @@ public class StepCounterPlugin extends Plugin implements SensorEventListener {
         sensorManager.unregisterListener(this);
         JSObject result = new JSObject();
         result.put("steps", Math.max(0, Math.round(event.values[0])));
+        try { result.put("boot",android.provider.Settings.Global.getInt(getContext().getContentResolver(), "boot_count", -1)); } catch (SecurityException ignored) {}
         result.put("scope", "since-reboot");
         call.resolve(result);
     }

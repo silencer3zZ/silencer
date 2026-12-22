@@ -6,7 +6,7 @@ const root = process.cwd();
 const webDir = join(root, 'www');
 const publicFiles = [
   'index.html',
-  'app.js',
+  'app.js', 'meals.js', 'web-release.json', 'web-public.der', 'CLIP-LICENSE.txt', 'ORT-LICENSE.txt',
   'styles.css',
   'supabase-config.js',
   'manifest.webmanifest',

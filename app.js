@@ -546,7 +546,7 @@ function entryAmountLabel(entry) {
 }
 function byDate(date=selectedDate) { return state.entries[date]||[]; }
 function activitiesByDate(date=selectedDate) { return (state.activities||{})[date]||[]; }
-function activityBurn(date=selectedDate) { return activitiesByDate(date).reduce((sum,item)=>sum+Number(item.kcal||0),0); }
+function activityBurn(date=selectedDate) { return movement(state.steps?.[date],activitiesByDate(date),state.profile?.weight).total; }
 function exerciseCalories(met,minutes,weight=state.profile?.weight) { return Math.round(Math.max(0,(Number(met)-1)*3.5*Number(weight||0)/200*Number(minutes||0))); }
 function sums(items) { return items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0}); }
 function calcPlan(profile=state.profile) {
@@ -603,6 +603,8 @@ function render() {
   if(activeTab==='activity') root.innerHTML=renderActivity();
   if(activeTab==='profile') root.innerHTML=renderProfile();
   bindView();
+  showUpdateState();
+  if(activeTab==="home") showPhotoStrip();
 }
 function renderDayPicker() {
   const base=new Date(today()+'T12:00:00');
@@ -634,7 +636,8 @@ function renderHome() {
       <section class="card hero-card"><div class="hero-top"><div><div class="hero-label">今日已摄入</div><div class="hero-calories">${fmt(total.k)}<small>千卡</small></div></div><div class="hero-budget">${plan?'参考目标':'目标'}<strong>${goalText}</strong></div></div><div class="calorie-track"><div class="calorie-fill" style="width:${pct}%"></div></div><div class="hero-foot"><span>${status}</span><span>${plan?`${fmt(Math.max(0,target-total.k))} 千卡剩余`:Number(state.profile.age)<18?'可继续记录摄入':'完善资料后可估算'}</span></div></section>
       <div class="energy-inline"><span>运动消耗 <strong>${fmt(burned)} kcal</strong> · 净摄入 <strong>${fmt(net)} kcal</strong></span><button class="text-button" data-action="goto-activity">＋ 记运动</button></div>
       <div class="macro-grid">${macroHtml}</div>
-      <div class="section-heading"><h2>今天的餐次</h2><button class="text-button" data-action="goto-foods">＋ 添加食物</button></div>
+      <div id="photoStrip" class="meal-strip"></div>
+      <div class="section-heading"><h2>${selectedDate===today()?"今天":"当天"}的餐次</h2><button class="text-button" data-action="goto-foods">＋ 添加食物</button></div>
       ${grouped.length?`<div class="meal-list">${grouped.map(({meal,items})=>`<section class="card meal-group"><div class="meal-group-title"><span>${meal}</span><span>${fmt(sums(items).k)} kcal</span></div>${items.map((x,i)=>`<div class="meal-entry"><div class="entry-emoji">${foodImage(x.foodId,x.name)}</div><div class="entry-info"><strong>${esc(x.name)}</strong><small>${entryAmountLabel(x)} · ${meal}</small></div><div class="entry-kcal">${fmt(x.k)} kcal</div><button class="delete-entry" aria-label="删除${esc(x.name)}" data-delete="${esc(x.id)}">×</button></div>`).join('')}</section>`).join('')}</div>`:`<section class="card empty-card"><div class="empty-ill">🥢</div><strong>还没有记录这一餐</strong><p>吃了什么就记下来，不用追求完美。</p><div style="margin-top:13px"><button class="primary-button" data-action="goto-foods">记下第一口</button></div></section>`}
       ${plan?`<div class="recommendation"><strong>今日小结</strong>${esc(plan.note)}。这些数字只是估算参考，外食做法和份量会让实际值有所不同。</div>`:''}
     </div><aside class="dashboard-side"><div class="section-heading" style="margin-top:0"><h2>身体数据</h2><button class="text-button" data-action="edit-profile">编辑</button></div><div class="stats-grid"><div class="stat-card"><span>身高</span><strong>${fmt(state.profile.height)}<small> cm</small></strong></div><div class="stat-card"><span>体重</span><strong>${fmt(state.profile.weight,1)}<small> kg</small></strong></div><div class="stat-card"><span>BMI</span><strong>${fmt(bmi.bmi,1)}<small>${bmi.label?' · '+bmi.label:''}</small></strong></div></div><p class="note">BMI 是筛查参考值，不直接代表体脂或整体健康状况。${Number(state.profile.age)<20?'未满 20 岁时需结合年龄和性别百分位解释。':''}</p></aside></div>`;
@@ -648,7 +651,8 @@ function profileFormFields() {
 }
 function renderFoods() {
   const foods=visibleFoods();
-  return `<div class="page-heading"><div><div class="eyebrow">吃了就记</div><h1>食物清单</h1><p>选食物，填份量，营养自动计入今天。</p></div><button class="secondary-button" data-action="add-custom">＋ 自定义</button></div>
+  return `<div class="page-heading"><div><div class="eyebrow">吃了就记</div><h1>食物清单</h1><p>记录到 ${selectedDate===today()?"今天":selectedDate}</p></div><button class="secondary-button" data-action="add-custom">＋ 自定义</button></div>
+    ${photoActions()}
     <div class="search-wrap"><span class="search-icon">⌕</span><input id="foodSearch" type="search" placeholder="搜米饭、奶茶、酸奶…" value="${esc(searchText)}" autocomplete="off"><button class="search-clear" data-action="clear-search" style="${searchText?'':'display:none'}">×</button></div>
     <div class="category-row">${CATEGORIES.map(c=>`<button class="category-chip ${activeCategory===c?'active':''}" data-category="${c}">${c}</button>`).join('')}</div>
     <div class="food-list">${renderFoodCards(foods)}</div>`;
@@ -667,27 +671,15 @@ function renderActivity() {
     ${renderDayPicker()}
     <section class="energy-grid"><div class="energy-stat"><span>食物摄入</span><strong>${fmt(intake)}<small> kcal</small></strong></div><div class="energy-stat"><span>运动消耗</span><strong>${fmt(burned)}<small> kcal</small></strong></div><div class="energy-stat"><span>净摄入</span><strong>${fmt(net)}<small> kcal</small></strong></div></section>
     ${plan?`<p class="energy-target">每日摄入目标 ${fmt(plan.target)} kcal · 按饮食记录还剩 ${fmt(Math.max(0,plan.target-intake))} kcal</p>`:''}
-    <section class="card device-sync-card"><div class="device-sync-top"><div><div class="eyebrow">手机健康数据</div><h2>${stepRecord?.partial?'本次开机累计步数':'今日步数'}</h2></div><strong class="device-sync-value">${stepRecord?`${fmt(stepRecord.count)}<small> 步</small>`:'尚未读取'}</strong></div><button class="secondary-button" data-action="sync-steps">${nativeAvailable?'↻ 从手机读取步数':'如何连接手机步数'}</button><p class="note">${nativeAvailable?'iPhone 从 Apple 健康读取当日汇总；Android 优先读取 Health Connect，无服务或不可用时改读手机计步器。步数单独显示，不计入运动消耗。':'网页无法直接读取手机健康数据；安装原生饭点应用后可接入。'}</p>${stepRecord?.partial?'<p class="note">手机计步器只给出本次开机累计值；重启会清零，而且未打开饭点时无法补回完整的当日步数。</p>':''}${stepRecord?`<p class="device-sync-source">最近读取：${new Date(stepRecord.fetchedAt).toLocaleString('zh-CN')} · ${esc(stepRecord.source)}</p>`:''}</section>
+    ${stepPanel(stepRecord,nativeAvailable)}
     <section class="card exercise-form-card"><div class="section-heading" style="margin-top:0"><h2>记一项运动</h2></div>
       <div class="form-grid"><div class="field"><label for="activityType">运动类型</label><select id="activityType">${ACTIVITY_TYPES.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></div><div class="field"><label for="activityMinutes">时长（分钟）</label><input id="activityMinutes" type="number" min="1" max="600" step="1" inputmode="numeric" value="30"></div><div class="field full" id="manualExerciseField" style="display:none"><label for="activityManualKcal">运动消耗（千卡）</label><input id="activityManualKcal" type="number" min="1" max="5000" inputmode="numeric" placeholder="填写手表或运动器材记录"></div></div>
       <div class="exercise-preview" id="exercisePreview"></div><button class="primary-button wide-button" data-action="add-exercise">保存运动</button>
     </section>
     <section class="card calendar-sync-card"><div class="section-heading" style="margin:0 0 11px"><h2>添加手机日历提醒</h2></div><div class="field"><label for="calendarReminderAt">提醒时间</label><input id="calendarReminderAt" type="datetime-local" value="${reminderDefault}"></div><button class="secondary-button wide-button" style="margin-top:11px" data-action="add-calendar-reminder">＋ 添加提醒</button><p class="note">只添加你确认的「记录饮食和运动」提醒，不读取手机里已有的日程。</p></section>
     <div class="section-heading"><h2>当天运动记录</h2><span class="note">${activities.length} 项</span></div>
-    ${activities.length?`<section class="card exercise-list">${activities.map(x=>`<div class="exercise-entry"><div class="exercise-symbol">↗</div><div class="entry-info"><strong>${esc(x.name)}</strong><small>${fmt(x.minutes)} 分钟${x.met?` · ${fmt(x.met,1)} MET`:''}</small></div><div class="entry-kcal">${fmt(x.kcal)} kcal</div><button class="delete-entry" aria-label="删除${esc(x.name)}" data-delete-exercise="${esc(x.id)}">×</button></div>`).join('')}</section>`:`<section class="card empty-card"><div class="empty-ill">🏃</div><strong>今天还没有运动记录</strong><p>有活动就记下来，消耗热量会计入当天汇总。</p></section>`}
+    ${activities.length?`<section class="card exercise-list">${activities.map(x=>`<div class="exercise-entry"><div class="exercise-symbol">↗</div><div class="entry-info"><strong>${esc(x.name)}</strong><small>${fmt(x.minutes)} 分钟${x.met?` · ${fmt(x.met,1)} MET`:''}</small></div><div class="entry-kcal">${fmt(x.kcal)} kcal</div><button class="delete-entry" aria-label="删除${esc(x.name)}" data-delete-exercise="${esc(x.id)}">×</button></div>`).join('')}</section>`:`<section class="card empty-card"><div class="empty-ill">🏃</div><strong>还没有手动添加的运动</strong><p>有活动就记下来，消耗热量会计入当天汇总。</p></section>`}
     <p class="note" style="margin-top:12px">运动消耗根据体重、运动类型和时长计算；“其他运动”可直接填写设备显示的热量。</p>`;
-}
-async function syncPhoneSteps() {
-  const nativeBridge=window.FandianNativeBridge;
-  if(!nativeBridge?.isNative) return showToast('网页不能读取手机步数；需要安装饭点原生应用并授权健康数据');
-  try {
-    const result=await nativeBridge.readSteps(selectedDate);
-    state.steps=state.steps||{};
-    state.steps[selectedDate]={count:Number(result.steps||0),source:result.source||'手机健康数据',partial:Boolean(result.partial),fetchedAt:new Date().toISOString()};
-    save();render();showToast(`已读取 ${fmt(result.steps)} 步`);
-  } catch(error) {
-    showToast(error?.message||'读取手机步数失败，请检查健康数据授权');
-  }
 }
 function calendarEscape(value) {
   return String(value).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
@@ -735,7 +727,7 @@ function addExerciseFromForm() {
   if(!type||!minutes||minutes<1||minutes>600) return showToast('请输入 1–600 分钟的运动时长');
   const manual=Number(document.getElementById('activityManualKcal')?.value||0), kcal=type.id==='other'?manual:exerciseCalories(type.met,minutes);
   if(!kcal||kcal<1||kcal>5000) return showToast(type.id==='other'?'请填写运动消耗热量':'请完善体重资料后再记录运动');
-  const entry={id:crypto.randomUUID(),name:type.name,minutes,kcal,met:type.met||0,weight:Number(state.profile.weight),createdAt:new Date().toISOString()};
+  const entry={id:crypto.randomUUID(),type:type.id,name:type.name,minutes,kcal,met:type.met||0,weight:Number(state.profile.weight),createdAt:new Date().toISOString()};
   state.activities=state.activities||{};state.activities[selectedDate]=[...(state.activities[selectedDate]||[]),entry];save();render();showToast(`已记录 ${type.name} · ${fmt(kcal)} kcal`);
 }
 function renderCloudSyncCard() {
@@ -754,7 +746,7 @@ function renderProfile() {
     <section class="card body-data-actions"><div><strong>清除身体数据</strong><p class="note">清除个人身体资料和体重记录，不影响饮食、运动或步数。</p></div><button class="secondary-button" data-action="clear-body-data">清除</button></section>
     <div class="stats-grid"><div class="stat-card"><span>身高</span><strong>${fmt(p.height)}<small> cm</small></strong></div><div class="stat-card"><span>体重</span><strong>${fmt(p.weight,1)}<small> kg</small></strong></div><div class="stat-card"><span>BMI</span><strong>${fmt(bmi.bmi,1)}<small>${bmi.label?' · '+bmi.label:''}</small></strong></div></div>
     ${plan?`<div class="card" style="margin-top:11px"><div class="section-heading" style="margin:0 0 12px"><h2>每日摄入参考</h2></div><div class="macro-value">${fmt(plan.target)} <small>千卡 / 天</small></div><p class="note">估算维持量约 ${fmt(plan.maintenance)} 千卡。${esc(plan.note)}。</p></div>`:`<div class="warning-box" style="margin-top:11px">未满 18 岁不自动生成成人热量目标。可以继续记录饮食；如需体重管理计划，请和监护人及专业人员一起制定。</div>`}
-    <div class="section-heading"><h2>数据与设置</h2></div><div class="settings-list"><button class="setting-row" data-action="edit-profile"><span>修改身体数据与目标</span><span>›</span></button><button class="setting-row" data-action="add-custom"><span>添加自己的食物</span><span>›</span></button><button class="setting-row" data-action="export"><span>导出数据备份</span><span>↓</span></button><button class="setting-row" data-action="import"><span>导入数据备份</span><span>↑</span></button><button class="setting-row" data-action="install"><span>添加到手机主屏幕</span><span>＋</span></button></div>
+    <div class="section-heading"><h2>数据与设置</h2></div><div class="settings-list"><button class="setting-row" data-action="edit-profile"><span>修改身体数据与目标</span><span>›</span></button><button class="setting-row" data-action="add-custom"><span>添加自己的食物</span><span>›</span></button><button class="setting-row" data-action="export"><span>导出数据备份</span><span>↓</span></button><button class="setting-row" data-action="import"><span>导入数据备份</span><span>↑</span></button>${window.FandianNativeBridge?.updates?'<button class="setting-row" data-action="check-web"><span>检查网页更新</span><small></small></button>':'<button class="setting-row" data-action="install"><span>添加到手机主屏幕</span><span>＋</span></button>'}</div>
     <div class="recommendation"><strong>使用小提示</strong>BMI 只是筛查指标，不能单独判断健康。食物热量受品牌、份量和做法影响，记录适合用来观察趋势，不必因为某一餐超过参考值而焦虑。</div>
     <p class="note" style="margin-top:15px">饮食、运动与步数保存在本机；登录账号后会同步到 Supabase。<a href="privacy.html" target="_blank" rel="noopener">查看隐私说明</a></p>`;
 }
@@ -785,6 +777,10 @@ function handleAction(action) {
   if(action==='goto-foods') setTab('foods');
   if(action==='goto-activity') setTab('activity');
   if(action==='add-exercise') addExerciseFromForm();
+  if(action==='step-edit') editSteps();
+  if(action==='check-web') checkWeb(true);
+  if(action==='photo') openPhotoMeal();
+  if(action==='gallery') gallery();
   if(action==='sync-steps') syncPhoneSteps();
   if(action==='add-calendar-reminder') addCalendarReminder();
   if(action==='edit-profile') openProfileModal();
@@ -804,6 +800,7 @@ function clearBodyData() {
   if(!window.confirm('确定清除性别、年龄、身高、体重、目标和体重记录吗？此操作会同步删除云端对应数据，且无法撤销。饮食、运动、步数记录和自定义食物会保留。')) return;
   state.profile=null;
   state.weights=[];
+  localStorage.removeItem("fd-sensor");
   save();
   render();
   showToast(cloudSession?'记录已清除，正在同步云端':'记录已从本机清除');
@@ -859,7 +856,7 @@ function openFoodModal(foodId) {
     const amount=Number(document.getElementById('foodAmount').value);
     if(!Number.isFinite(amount)||amount<minAmount||amount>maxAmount||(unit==='瓣'&&!Number.isInteger(amount))||(unit==='个'&&!Number.isInteger(amount*2))) return showToast(unit==='瓣'?'请输入完整的瓣数':unit==='个'?'请输入整数或半个':'请填写有效份量');
     const grams=foodAmountGrams(food,amount),r=grams/100;
-    const entry={id:crypto.randomUUID(),foodId:food.id,name:food.name,emoji:food.emoji,grams,quantity:unit?amount:undefined,unit:unit||undefined,meal:document.getElementById('foodMeal').value,k:food.k*r,p:food.p*r,f:food.f*r,c:food.c*r,createdAt:new Date().toISOString()};
+    const entry=mealEntry(food,grams,document.getElementById('foodMeal').value);
     state.entries[selectedDate]=[...(state.entries[selectedDate]||[]),entry];
     state.recentFoods=[food.id,...(state.recentFoods||[]).filter(id=>id!==food.id)].slice(0,8);
     save();closeModal();setTab('home');showToast(`已记下 ${food.name}`);
@@ -889,6 +886,7 @@ function exportData() {
 function installedAsApp() { return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }
 function syncInstallButton() {
   const button=document.getElementById('installButton');if(!button)return;
+  if(window.FandianNativeBridge?.isNative){button.style.display='none';return;}
   if(installedAsApp()){button.innerHTML='✓ <span>已添加</span>';button.disabled=true;}
   else {button.innerHTML='⇩ <span>添加到桌面</span>';button.disabled=false;}
 }
@@ -931,4 +929,6 @@ if(bodyClearLink) {
 window.addEventListener('online',()=>{if(cloudSession)syncCloudData();});
 window.addEventListener('focus',()=>{if(cloudSession)syncCloudData();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudSession)syncCloudData();});
-if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+startUpdates();
+startPhotoRetention();
+if(!window.FandianNativeBridge?.isNative && 'serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

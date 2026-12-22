@@ -5,3 +5,11 @@ android/.gradle/
 android/app/build/
 android/build/
 ios/App/build/
+
+*.pem
+*.p12
+*.keystore
+*.jks
+*.dpapi
+android/app/src/main/assets/food-vision.onnx
+android/app/src/main/assets/food-vectors.json

@@ -12,7 +12,7 @@
 - “大锅菜”分类排在“全部”后面，含米饭、莴笋炒肉丝、水煮南瓜、炒土豆丝、红烧豆腐、番茄炒蛋、炒儿菜、黄瓜丁炒鸡丁和炝炒白菜等常见食堂配菜。熟食含缙云北门鸡肉摊及熙街周边的鸡肉、酥肉、串烫类选择；零食也补充了梅菜扣肉饼、肉松面包、米饼等日常选项。
 - 大锅菜米饭按 50 克记录；主食增加食堂番茄米线、蒸红薯和干重 30 克的纯燕麦片。水果增加草莓、猕猴桃、芒果、菠萝、桃子、蓝莓、李子、樱桃、橘子、哈密瓜、木瓜和荔枝。
 - “运动”页按运动类型、时长和体重估算消耗热量，也能手动填写手表或器材记录；每日汇总食物摄入、运动消耗和净摄入，可删除单条运动记录。
-- 原生应用可在你点击后读取 iPhone Apple 健康或 Android Health Connect 的当日步数；步数单独显示，不会重复计入运动热量。
+- 原生应用可在你点击后读取 iPhone Apple 健康或 Android Health Connect 的当日步数；步数折算净活动消耗，和可能重叠的运动取较高值。
 - 原生应用可打开系统日历的提醒编辑界面；网页版本导出 `.ics` 文件供你导入，不读取已有日程。
 - 按个、瓣或克数记录早餐、午餐、晚餐和加餐，自动换算热量、蛋白质、碳水和脂肪，并提示当天是否超过参考目标。苹果等整果按标准大小输入个数，柚子按瓣数；切块水果继续按克数。
 - 添加包装食品或常吃食物的自定义营养信息，导入和导出 JSON 备份。
@@ -43,9 +43,17 @@ npm install
 npm run native:sync
 ```
 
-Android 原生项目已在 `android/`。用 Android Studio 打开它即可构建和安装。iOS 项目需在 macOS 上首次运行 `npx cap add ios`，再运行 `npm run native:sync`，然后用 Xcode 打开 `ios/App/App.xcworkspace`。首次点击读取时，在系统弹出的权限窗口中允许步数读取。Android 9（API 28）或更高版本且有 Google Play 服务时，饭点从 Health Connect 读取当日总步数；没有 Google Play 服务或 Health Connect 不可用时，回退到 Android 自带计步传感器，无需后台常驻。回退数据是本次开机以来的累计值，重启清零，且应用关闭期间无法补记当天步数。该硬件传感器并非所有手机都有。
+Android 原生项目已在 `android/`。用 Android Studio 打开它即可构建和安装。iOS 项目需在 macOS 上首次运行 `npx cap add ios`，再运行 `npm run native:sync`，然后用 Xcode 打开 `ios/App/App.xcworkspace`。首次点击读取时，在系统弹出的权限窗口中允许步数读取。Android 9（API 28）或更高版本且有 Google Play 服务时，饭点从 Health Connect 读取当日总步数；没有 Google Play 服务或 Health Connect 不可用时，回退到 Android 自带计步传感器，无需后台常驻。硬件每天首次读取建立起点，后续用增量估算，重启后重新取起点，可能漏记。该硬件传感器并非所有手机都有。
 
-向 `(root)` 分支推送代码会通过 GitHub Actions 自动构建 Android debug APK。打开仓库的 **Actions → Build Android APK**，选择最新一次成功的运行，在 **Artifacts** 下载 `fandian-android-apk` 压缩包并解压出 `app-debug.apk`。此 APK 未签名为商店发布版本，适合个人安装；首次安装时 Android 可能要求允许浏览器或文件管理器安装未知应用。构建产物保留 90 天。
+安卓 2.0 使用独立的应用 ID com.silencer3zz.fandian.live。原调试版可以先保留，用同一账号同步或 JSON 导出、导入迁移记录。安卓打包时请先按工作流安装 Python 依赖并运行 python scripts/prepare-vision.py。GitHub Actions 构建的 fandian-unsigned 需要在本机用固定的发行证书签名后安装。
+
+### 发布网页内容
+
+在持有网页签名密钥的 Windows 账户下修改网页，执行 node scripts/web-release.mjs，连同 web-release.json 一起提交到 Pages 的 (root) 分支。脚本只为清单内文件签名。密钥在用户本机 LocalAppData 下的 FandianBuild 目录，禁止提交。更换电脑前应安全备份两套签名密钥和解锁信息。应用校验 ECDSA P-256 签名、版本及各资源 SHA-256，下载到独立目录，启动成功后才替换旧版。网页更新保留相同的本地来源。原生插件、模型、原生桥、云服务配置和权限变化仍需要重新安装同签名 APK。
+
+### 拍照记餐
+
+「记一餐」支持整图、四格和点选区域。安卓内置 [CLIP 的 ONNX 转换版](https://huggingface.co/Xenova/clip-vit-base-patch32) 以及由 scripts/foods-en.txt 生成的本机菜名向量。模型只做相似度排序，不负责称重。联网估量通过可选的[百炼视觉接口](https://help.aliyun.com/zh/model-studio/qwen-vl-compatible-with-openai)完成。照片和保存时的快照只在本机保留 365 天。费用、数据去向和删除见 privacy.html。
 
 `native:sync` 会把网页文件复制到原生应用，并配置 Android 只读取步数、关闭后台健康数据任务；iOS 会添加健康和日历用途说明及 HealthKit entitlement。安装 iPhone 应用需要 macOS、Xcode 和 Apple 签名配置。原生插件实现基于 [Capacitor Health & Fitness](https://capacitorjs.com/docs/apis/health-fitness) 和 [Capacitor Calendar](https://github.com/ionic-team/capacitor-calendar)。
 
@@ -73,7 +81,7 @@ BMI 的适用边界参考 [CDC 成人 BMI 分类](https://www.cdc.gov/bmi/adult-
 
 ## 隐私和备份
 
-未登录时，应用不上传记录；数据只存在于当前设备。登录云同步后，应用会向你的 Supabase 项目上传资料、饮食、运动、已导入步数和自定义食物数据。项目的 RLS 规则限制账号只能读取和修改自己的记录。项目区域为东京。换设备可登录同一账号恢复记录；也可继续使用“导出数据备份”手动迁移 JSON。日历提醒只在系统日历中创建，不会同步至 Supabase。
+未登录时，应用不向 Supabase 上传记录，数据只存在于当前设备。登录云同步后，应用会向你的 Supabase 项目上传资料、饮食、运动、已导入步数和自定义食物数据。项目的 RLS 规则限制账号只能读取和修改自己的记录。项目区域为东京。换设备可登录同一账号恢复记录；也可继续使用“导出数据备份”手动迁移 JSON。日历提醒只在系统日历中创建，不会同步至 Supabase。
 
 ## 参考项目
 

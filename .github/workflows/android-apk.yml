@@ -40,19 +40,28 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
 
+      - name: Verify signed content and tests
+        run: |
+          node scripts/web-release.mjs --check
+          node --test tests/*.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Package on-device recognition
+        run: |
+          python -m pip install --only-binary=:all: numpy==1.26.4 onnxruntime==1.22.0 tokenizers==0.21.4
+          python scripts/prepare-vision.py
       - name: Sync native app assets and plugins
         run: npm run native:sync
 
-      - name: Build installable debug APK
+      - name: Build unsigned APK for local signing
         working-directory: android
-        run: bash ./gradlew --no-daemon assembleDebug
+        run: bash ./gradlew --no-daemon assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: fandian-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: fandian-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 90
-
-

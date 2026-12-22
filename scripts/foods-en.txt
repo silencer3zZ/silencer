@@ -1,0 +1,170 @@
+rice plain cooked white rice
+porridge white rice congee porridge
+millet yellow millet porridge
+noodle plain noodles in clear broth
+friedrice egg fried rice
+mantou white steamed Chinese bread mantou
+baozi steamed pork bao buns
+vegbun vegetable steamed bao bun
+dumplings Chinese boiled dumplings
+wonton wonton dumpling soup
+scallion Chinese scallion pancake
+pancake Chinese rolled egg pancake wrap
+sweetpotato roasted sweet potato
+steamedSweetpotato peeled orange steamed sweet potato
+corn corn on the cob
+potato boiled potato
+instant instant ramen noodle soup
+ricecake stir fried sliced sticky rice cakes
+frieddough Chinese youtiao fried dough sticks
+zongzi sticky rice wrapped in bamboo leaves
+oatmeal cooked oatmeal
+dryOats dry rolled oats
+mapotofu mapo tofu with chili oil and minced meat
+broccoli green broccoli florets
+cucumber smashed cucumber salad
+kungpao kung pao chicken with peanuts
+sweetpork sweet and sour pork
+twicepork twice cooked sliced pork with green onions
+eggplantpot stir fried eggplant peppers and potatoes
+beefnoodle Chinese beef noodle soup
+ricebowl braised chicken and rice bowl
+hotpot Chinese spicy hot pot soup
+sushi sushi
+chicken sliced chicken breast
+thigh cooked chicken leg
+porklean lean pork slices
+porkbelly fatty pork belly
+beef sliced beef
+fishplain steamed fish
+egg boiled egg
+friedegg fried egg
+soy soy milk
+tofumilk white silken tofu
+sausage sausage
+luncheon sliced spam luncheon meat
+shrimp peeled cooked shrimp
+apple fresh apple
+banana banana
+orange orange fruit
+grapes bunch of grapes
+watermelon sliced watermelon
+pear pear fruit
+strawberry fresh strawberries
+kiwi kiwi fruit
+mango fresh mango
+pineapple pineapple
+peach peach fruit
+blueberry blueberries
+plum plum fruit
+cherry cherries
+tangerine mandarin orange
+cantaloupe cantaloupe melon
+papaya papaya
+lychee lychees
+pomelo peeled pomelo segments
+tomato tomato
+cucumberraw cucumber
+lettuce green lettuce
+chips potato chips
+spicystrips Chinese spicy gluten strips latiao
+choc chocolate bar
+cookie chocolate chip cookies
+cracker soda crackers
+cake cream cake
+eggroll crispy wafer rolls
+nuts mixed nuts
+sunflower sunflower seeds
+popcorn popcorn
+icecream ice cream
+jelly fruit jelly
+yogurtfruit fruit yogurt
+yogurtplain plain yogurt
+milk milk
+cheese sliced cheese
+milkdrink probiotic yogurt drink
+cola cola soda
+orangejuice orange juice
+lemontea iced lemon tea
+milkTea bubble milk tea with tapioca pearls
+latte coffee latte
+beer beer
+tea Chinese tea
+water water
+bigpotpepperpork thin strips of pressed tofu and pork with green peppers
+bigpotcucumberpork stir fried cucumber slices and pork
+bigpotkelppork dark green seaweed kelp squares with pork ribs
+bigpotmushroompork black wood ear mushrooms with sliced pork
+bigpotcabbage stir fried cabbage
+bigpotpotatopork chunks of potato with braised pork
+bigpotpeanutpork braised pork with peanuts
+bigpotpeanutpotatopork peanuts and potatoes with pork
+bigpotoiltofu fried tofu puffs with pork
+bigpotcrispy Chinese crispy fried pork strips
+bigpotpotato stir fried thin potato slices with chili peppers
+bigpotpepper green pepper strips stir fried with shredded pork
+bigpoteggplant Chinese stir fried purple eggplant
+bigpotcelerypork stir fried celery with pork
+bigpotpeas green peas with diced meat
+bigpotpicklepork Chinese pickled mustard greens with pork
+bigpotfish braised chunks of fish
+bigpotchickentip braised chicken wings
+bigpotboiledpork sliced pork in red chili oil
+bigpotbeefpotato beef stew with potatoes
+bigpotmincedegg steamed egg custard with minced meat
+bigpotmincedeggplant minced meat with eggplant
+bigpotgarlicpork stir fried garlic scapes and pork
+bigpottofupork Chinese bean curd sticks and pork
+bigpotcauliflower cauliflower and pork
+bigpotbeansprout stir fried bean sprouts with chives
+bigpotbraisedchicken Chinese soy braised chicken pieces
+bigpotlionhead Chinese braised meatballs
+bigpotcabbagevermicelli stir fried cabbage with glass noodles
+bigpotlettucepork light green sliced celtuce stems with shredded pork
+bigpotpumpkin chunks of boiled orange pumpkin
+bigpotshreddedpotato stir fried thin shredded potatoes
+bigpotbraisedtofu braised tofu cubes in brown sauce
+bigpottomatoegg Chinese scrambled eggs with tomatoes
+bigpotertai stir fried green mustard shoots
+bigpotcucumberchicken diced cucumber with chicken cubes
+bigpotcabbagechili stir fried napa cabbage with dried chili
+cqnoodle Chongqing spicy red oil noodle soup
+cqpeaNoodle spicy noodles with minced pork and yellow peas
+cqsuanlafen hot and sour glass noodle soup
+cqwonton wonton dumplings in chili oil
+cqintestinenoodle pork intestine noodle soup
+cqliangmian cold Chinese noodles with cucumber
+cqtofurice soft tofu pudding with rice and chili dip
+cqriceNoodle white rice noodle soup
+tomatoRiceNoodle tomato rice noodle soup with red tomato broth
+cqluosifen spicy snail rice noodles with tofu skin
+cqmaocai spicy Sichuan stew of meat and vegetables
+cqkaoTuoPi grilled sweet potato skin roll
+cqzhayang fried street food skewers
+cqeggCake folded sweet pancake
+cqguokui crispy Chinese meat flatbread
+cqwolfPotato spicy crinkle cut potatoes
+cqMeicaiPorkPie thin pork pastry with preserved greens
+cqiceJelly Chinese ice jelly dessert with peanuts
+cqliangxia rice jelly noodles in brown sugar water
+beefJerky beef jerky
+seaweedSnack dried nori seaweed sheets
+driedFruit dried fruit
+riceCracker puffed rice crackers
+eggPie custard filled cake
+mochi mochi
+meatFlossBread pork floss bread
+greenBeanCake mung bean cakes
+jinyunShreddedChicken shredded chicken
+jinyunMouthwateringChicken sliced chicken in red chili oil
+jinyunTomatoChicken tomato soup with chicken
+jinyunRattanChicken chicken soup with green peppers
+xijieGrilledChicken roast chicken
+xijieChickenFeet chicken feet
+xijieTripes beef tripe
+xijieDuckIntestine duck intestines
+cqchuanChuan skewers in spicy hot pot broth
+cqboBoChicken skewers in red chili oil
+cqbbqPork grilled pork skewers
+unknown empty plate or plain table without food
+none a non food object
