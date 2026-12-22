@@ -202,7 +202,7 @@ function mealModal(title,html){
   return el;
 }
 function photoVisible(p){
-  return p.expires>Date.now() && (p.owner?p.owner===cloudSession?.user?.id:(!cloudSession||byDate(p.date).some(row=>p.entryIds.includes(row.id))));
+  return p.expires>Date.now() && (p.owner?p.owner===cloudSession?.user?.id:(!cloudSession||byDate(p.date).some(row=>(p.entryIds||[]).includes(row.id))));
 }
 function photoList(date,before,limit,project=p=>p){
   const list=[];
@@ -230,15 +230,16 @@ async function showPhotoStrip(){
   }catch{}
 }
 async function gallery(){
-  const el=mealModal('照片回顾','<p class="note">本机保存 365 天，按添加时间排列。点开照片可查看当时的记录或删除照片。</p><div class="gallery"></div><button class="text-button more">查看更多</button>');
+  const el=mealModal('照片回顾','<p class="note">照片保存在本机 365 天。选好照片后可单独保存，也可与一餐一起记录。</p><button type="button" class="secondary-button add-photo">＋ 添加照片</button><div class="gallery"></div><button class="text-button more">查看更多</button>');
   const more=el.querySelector('.more'),grid=el.querySelector('.gallery');
+  el.querySelector('.add-photo').onclick=openPhotoMeal;
   let last;
   async function page(){
     more.disabled=true;more.textContent='正在读取照片…';
     try{
       const photos=await photoList(null,last,19);
       const rows=photos.slice(0,18);
-      if(!last&&!rows.length)grid.innerHTML='<p class="note">拍照记餐后，在这里回顾每一餐。</p>';
+      if(!last&&!rows.length)grid.innerHTML='<p class="note">还没有保存的照片。点击上方「添加照片」开始。</p>';
       grid.append(...rows.map(photoButton));
       last=rows[rows.length-1]?.id;more.textContent='查看更多';more.hidden=photos.length<19;
     }catch{more.textContent='照片暂时无法读取，点此重试';}
@@ -250,14 +251,24 @@ async function viewPhoto(id){
   try{
     const p=await photoStore('readonly',s=>s.get(id));
     if(!p||!photoVisible(p))return gallery();
-    const el=mealModal(p.date+' · '+p.meal,`<img class="review-img" alt="餐食照片"><div class="shot-summary">${p.items.map(i=>`<p>${esc(i.name)} · ${fmt(i.grams)} 克 <b>${fmt(i.k)} 千卡</b></p>`).join('')}</div>
-      <p class="note">保存时合计 ${fmt(sums(p.items).k)} 千卡 · ${new Date(p.expires).toLocaleDateString('zh-CN')} 到期</p>
+    const items=Array.isArray(p.items)?p.items:[];
+    const el=mealModal(p.date+' · '+p.meal,`<img class="review-img" alt="餐食照片"><div class="shot-summary">${items.map(i=>`<p>${esc(i.name)} · ${fmt(i.grams)} 克 <b>${fmt(i.k)} 千卡</b></p>`).join('')}</div>
+      <p class="note">${items.length?'保存时合计 '+fmt(sums(items).k)+' 千卡':'仅保存照片，尚未记录热量'} · ${new Date(p.expires).toLocaleDateString('zh-CN')} 到期</p>
+      ${!items.length&&(p.owner||'')===(cloudSession?.user?.id||'')?'<button type="button" class="secondary-button continue-meal">继续识别并记餐</button>':''}
       ${p.pattern?'<button type="button" class="secondary-button forget">取消这张照片的自动记餐</button>':''}
       <div class="meal-tools"><button class="text-button back">全部照片</button><button class="text-button erase">删除照片</button></div>`);
     el.dataset.expire=p.expires;el.parentElement.dataset.expire=p.expires;
     const img=el.querySelector('img'),url=URL.createObjectURL(p.photo);
     img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
     el.querySelector('.back').onclick=gallery;
+    const continueMeal=el.querySelector('.continue-meal');
+    if(continueMeal)continueMeal.onclick=async()=>{
+      continueMeal.disabled=true;
+      try{
+        const canvas=await decodePhoto(p.photo);
+        if(el.isConnected&&(p.owner||'')===(cloudSession?.user?.id||''))reviewMeal(canvas,p.date,false,false,p.id);
+      }catch{showToast('照片读取失败，请重试');continueMeal.disabled=false;}
+    };
     const forget=el.querySelector('.forget');
     if(forget)forget.onclick=async()=>{
       try{
@@ -278,7 +289,7 @@ async function viewPhoto(id){
 }
 function showPhotoStripAfterChange(){
   const strip=document.getElementById('photoStrip');
-  if(strip){strip.replaceChildren();showPhotoStrip();}
+  if(strip){strip.textContent='';showPhotoStrip();}
 }
 async function decodePhoto(file){
   if(file.size>30000000)throw Error('请使用 30 MB 内的照片');
@@ -355,7 +366,11 @@ async function analyzeOnline(canvas,key,reference){
    '。照片参考信息：'+reference+'。根据参照和照片估计每种熟食可食克数，排除骨皮餐具；不确定重量填null，食物无法匹配时id为null，不要猜相近菜。无食物返回空数组。只返回JSON {"items":[{"id":"rice","name":"米饭","grams":150}]}，不要生成热量。';
   const res=await window.FandianNativeBridge.cloudPhoto(key,{model:'qwen3-vl-plus',temperature:0,max_tokens:900,
     messages:[{role:'user',content:[{type:'image_url',image_url:{url:canvas.toDataURL('image/jpeg',.81)}},{type:'text',text}]}]});
-  if(res.status!==200)throw Error();
+  if(res.status!==200){
+    if(res.status===401||res.status===403)throw Error('联网识别未授权，请检查百炼北京 API Key 和模型权限。');
+    if(res.status===429)throw Error('联网识别请求受限，请检查百炼额度或稍后重试。');
+    throw Error('联网识别暂时不可用，请检查网络和百炼服务状态。');
+  }
   return cloudCandidates(res.data.choices[0].message.content);
 }
 
@@ -401,7 +416,7 @@ function photoSuggestions(result,patterns,foods,previous){
   const auto=!!source&&[1,4].includes(rows.length)&&suggestions.every(x=>x.source===source);
   return {suggestions,auto};
 }
-function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
+function reviewMeal(canvas,date,trayFirst=false,fromCamera=false,existingPhotoId=null){
   const vision=window.FandianNativeBridge?.vision;
   const owner=cloudSession?.user?.id||'';
   const hour=new Date().getHours(),suggested=hour<10?'早餐':hour<15?'午餐':hour<18?'加餐':'晚餐';
@@ -409,12 +424,13 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
     <div class="shot-image"><img alt="本次餐食"><div class="pins"></div></div>
     <p class="note region-hint" hidden>请点击照片中这道菜的中心，重新识别该格。点击其他按钮可继续调整。</p>
     ${vision?`<div class="meal-tools"><button class="text-button single">整图识别</button><button class="secondary-button tray">分格餐盘</button></div>
-    <details class="online"><summary>可选 · 联网估量（可能收费）</summary>
+    <details class="online"><summary>联网增强识别 · 需百炼 API Key</summary>
       <p class="note">仅点下方按钮才会发送这张压缩照片、参照说明及内置菜名表到阿里云百炼（北京）。需自己的 API Key，会产生模型费用。密钥仅本次调用使用。请避开人脸、证件等信息。</p>
       <div class="field"><input type="password" autocomplete="off" aria-label="百炼密钥" placeholder="百炼北京 API Key"><input type="text" maxlength="70" aria-label="份量参照" placeholder="选填，如盘径 25 厘米，米饭 150 克"></div>
       <button class="secondary-button send">同意发送并识别</button>
     </details>`:''}
-    <p class="note shot-status" role="status"></p>
+    <p class="note shot-status" role="status">正在准备照片…</p>
+    <button type="button" class="secondary-button save-photo">只保存照片到回顾</button>
     <div class="shot-items"></div>
     <div class="meal-tools"><button class="text-button manual">＋ 加一道菜</button>
       <select aria-label="餐次" class="meal-time">${MEALS.map(m=>`<option ${m===suggested?'selected':''}>${m}</option>`).join('')}</select></div>
@@ -425,7 +441,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
   const $=sel=>el.querySelector(sel), box=$('.shot-items'),status=$('.shot-status'),commit=$('.commit');
   const foods=allFoods(),img=$('.shot-image img');
   img.src=canvas.toDataURL('image/jpeg',.8);
-  let seq=0, pending=false, saving=false, pattern=null, touched=false, targetRow=null;
+  let seq=0, pending=false, saving=false, pattern=null, touched=false, targetRow=null, photoId=existingPhotoId;
   const keep=$('.keep'),learn=$('.learn');
   el.addEventListener('pointerdown',()=>{touched=true;},true);
   el.addEventListener('input',()=>{touched=true;},true);
@@ -435,6 +451,26 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
     for(const x of [...byDate(d)].reverse())if(!lastGrams.has(x.foodId)&&x.grams>0&&x.grams<=5000)lastGrams.set(x.foodId,Number(x.grams));
   }
   const fields=()=>[...box.querySelectorAll('article')];
+  async function savePhotoOnly(){
+    if(saving||photoId)return;
+    saving=true;
+    const button=$('.save-photo');button.disabled=true;button.textContent='正在保存照片…';
+    try{
+      if(owner!==(cloudSession?.user?.id||''))throw Error('账号已切换，请重新选照片');
+      const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.8));
+      if(!photo)throw Error('无法处理照片');
+      const now=Date.now(),id=now+'-'+recordId(),meal=$('.meal-time').value;
+      await photoStore('readwrite',s=>s.add({id,date,meal,owner,photo,expires:now+365*photoDay,items:[],entryIds:[],thumb:cropMeal(canvas,.5,.5,1,192)}));
+      photoId=id;
+      if(el.isConnected){button.textContent='照片已保存到回顾';status.textContent='照片已保存。可继续手动选菜记录热量。';}
+      showToast('照片已保存到回顾');
+    }catch(error){
+      if(el.isConnected){button.disabled=false;button.textContent='重试保存照片';status.textContent='照片未保存，请检查设备存储空间后重试。';}
+      showToast('照片保存失败，请检查存储空间');
+    }finally{saving=false;recalc();}
+  }
+  $('.save-photo').onclick=savePhotoOnly;
+  if(photoId){$('.save-photo').disabled=true;$('.save-photo').textContent='照片已保存到回顾';}
   function recalc(){
     let energy=0,ok=fields().length>0;
     for(const field of fields()){
@@ -462,7 +498,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
     const dish=row.querySelector('.dish'),weight=row.querySelector('.grams'),picks=row.querySelector('.picks');
     const caption=row.querySelector('small'), amounts=row.querySelector('.amounts');
     function buttons(list){
-      picks.replaceChildren();
+      picks.textContent='';
       for(const f of list){
         const b=document.createElement('button');b.textContent=f.name;b.title=f.cat;
         b.onclick=()=>select(f);picks.append(b);
@@ -474,7 +510,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
       caption.textContent=f&&region?region+' · '+(amount&&reason?reason:prev?'上次份量':'参考份量')+'，可修改':hint&&!f?'待匹配 · '+hint:label;
       row.querySelector('.unit').textContent=f?fmt(f.k)+' 千卡/100克':'';
       buttons(f?[]:choices.slice(0,6));
-      amounts.replaceChildren();
+      amounts.textContent='';
       if(f){
         const unit=foodCountUnit(f)||'份';
         const portions=f.id==='bigpotrice'||f.id==='rice'?[50,100,150,200,250]:[.5,1,1.5,2].map(n=>n*f.g);
@@ -495,7 +531,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
     dish.oninput=()=>{
       const q=dish.value.trim();
       const matches=foods.filter(f=>f.name.includes(q)).sort((a,b)=>(b.name===q)-(a.name===q));
-      row.chosen=null;amounts.replaceChildren();row.querySelector('.unit').textContent='';
+      row.chosen=null;amounts.textContent='';row.querySelector('.unit').textContent='';
       if(q&&matches[0]?.name===q)select(matches[0]);
       else{buttons(matches.slice(0,14));if(!matches.length)picks.textContent='未找到，换个关键词试试';recalc();}
     };
@@ -511,7 +547,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
   }
   function busy(value){
     pending=value;recalc();
-    box.inert=value;
+    box.querySelectorAll('input,button').forEach(control=>{control.disabled=value;});
     el.querySelectorAll('.manual,.single,.tray,.send').forEach(b=>b.disabled=value);
   }
   function canReplace(){
@@ -523,7 +559,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
     const id=++seq;
     busy(true);status.textContent='正在手机上识别…';
     const timer=setTimeout(()=>{
-      if(id===seq&&el.isConnected){seq++;busy(false);status.textContent='识别超时，可点「加一道菜」手动选。';}
+      if(id===seq&&el.isConnected){seq++;busy(false);if(!fields().length)addRow();status.textContent='识别超时，请在下方选择菜品，或先保存照片。';}
     },30000);
     try{
       const images=regions.map(r=>cropMeal(canvas,...r).split(',')[1]);
@@ -553,7 +589,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
       }
       pattern=usable&&!append?vectors:null;
       learn.checked=false;
-      if(!append)box.replaceChildren();
+      if(!append)box.textContent='';
       suggestions.forEach((s,i)=>{
         const tag=rows.length===4?['左上','右上','左下','右下'][i]:append?'点选区域':'整图';
         addRow({...s,slot:i,region:tag,label:tag+' · 请选择食物'});
@@ -566,7 +602,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
         clearTimeout(timer);busy(false);
         await saveMeal(true);
       }
-    }catch(e){if(seq===id)status.textContent='本机识别未完成，仍可手动加菜。';}
+    }catch(e){if(seq===id){if(!fields().length)addRow();status.textContent='本机识别未完成，请在下方选择菜品，或先保存照片。';}}
     finally{clearTimeout(timer);if(seq===id)busy(false);}
   }
   $('.manual').onclick=()=>{addRow().querySelector('.dish').focus();};
@@ -589,10 +625,10 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
         const list=await analyzeOnline(canvas,key,$('.online input[type=text]').value.trim()||'无');
         if(!el.isConnected)return;
         if(!list.length){status.textContent='没找到明确的食物，请重新拍照或手动选。';return;}
-        pattern=null;learn.checked=false;box.replaceChildren();
+        pattern=null;learn.checked=false;box.textContent='';
         for(const item of list)addRow({...item,label:item.grams?'联网估量 · 请核对':'默认份量 · 请核对'});
         $('.online').open=false;status.textContent='按实际吃下的量调整，确认后才记入。';
-      }catch{status.textContent='联网识别失败，保留原结果。请检查密钥、额度和网络。';}
+      }catch(e){status.textContent=e.message&&/^联网识别/.test(e.message)?e.message:'联网识别失败，请检查网络、密钥和额度。';}
       finally{busy(false);}
     };
     local(trayFirst?trayRegions:[[]],false,true);
@@ -603,17 +639,24 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
     if(commit.disabled||saving||pending)return;
     const meal=$('.meal-time').value;
     const items=fields().map(r=>mealEntry(r.chosen,Number(r.querySelector('.grams').value),meal));
-    let savedId,priorRecent;
+    let savedId,priorRecent,createdPhoto=false,originalPhoto=null;
     const remembered=learn.checked&&keep.checked&&!$('.remember').hidden?pattern:undefined;
     saving=true;busy(true);el.querySelector('.modal-close').disabled=true;
     try{
       if($('.keep').checked){
-        const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.8));
-        if(!photo)throw Error();
-        const now=Date.now(),id=now+'-'+recordId();
-        await photoStore('readwrite',s=>s.add({id,date,meal,owner,photo,pattern:remembered,expires:now+365*photoDay,items,
-          entryIds:items.map(x=>x.id),thumb:cropMeal(canvas,.5,.5,1,192)}));
-        savedId=id;
+        if(photoId){
+          originalPhoto=await photoStore('readonly',s=>s.get(photoId));
+          if(!originalPhoto)throw Error('照片已不存在');
+          await photoStore('readwrite',s=>s.put({...originalPhoto,meal,items,pattern:remembered,entryIds:items.map(x=>x.id)}));
+          savedId=photoId;
+        }else{
+          const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.8));
+          if(!photo)throw Error();
+          const now=Date.now(),id=now+'-'+recordId();
+          await photoStore('readwrite',s=>s.add({id,date,meal,owner,photo,pattern:remembered,expires:now+365*photoDay,items,
+            entryIds:items.map(x=>x.id),thumb:cropMeal(canvas,.5,.5,1,192)}));
+          savedId=id;createdPhoto=true;
+        }
       }
       if(owner!==(cloudSession?.user?.id||'')||!el.isConnected)throw Error();
       const prev=state;
@@ -622,7 +665,8 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
         recentFoods:[...new Set([...items.map(x=>x.foodId).reverse(),...(state.recentFoods||[])])].slice(0,8)};
       try{save();}catch(error){state=prev;throw error;}
     }catch{
-      if(savedId)await photoStore('readwrite',s=>s.delete(savedId)).catch(()=>{});
+      if(savedId&&createdPhoto)await photoStore('readwrite',s=>s.delete(savedId)).catch(()=>{});
+      if(originalPhoto)await photoStore('readwrite',s=>s.put(originalPhoto)).catch(()=>{});
       status.textContent='未保存，请检查本机空间，或取消保留照片后再试。';
       showToast('未保存，请检查存储空间');saving=false;busy(false);el.querySelector('.modal-close').disabled=false;return;
     }
