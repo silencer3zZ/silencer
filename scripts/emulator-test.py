@@ -18,6 +18,9 @@ def find(label, wait=25):
             if label in (node.get('text', ''), node.get('content-desc', '')):
                 return node
         time.sleep(1)
+    print('Visible UI:', [(n.get('text'), n.get('content-desc'), n.get('class')) for n in root.iter('node')], flush=True)
+    logs = adb('logcat', '-d', '-t', '500', '-v', 'brief')
+    print('\n'.join(line for line in logs.splitlines() if 'chromium' in line.lower() or 'AndroidRuntime' in line), flush=True)
     raise AssertionError('Could not find UI element: ' + label)
 
 def tap(label):
