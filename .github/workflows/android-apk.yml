@@ -68,6 +68,10 @@ jobs:
 
   emulator-test:
     needs: build-apk
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 30, 34, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -92,7 +96,7 @@ jobs:
       - name: Exercise app on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none

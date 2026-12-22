@@ -48,3 +48,16 @@ find('开始自检')
 tap('开始自检')
 find('复制结果')
 print('PASS Android emulator photo, gallery, food modal and diagnostics')
+
+# Back returns to the home screen, then backgrounds the running task.
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+time.sleep(1)
+find('记一餐')
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+time.sleep(1)
+foreground = adb('shell', 'dumpsys', 'activity', 'activities')
+if re.search(r'mResumedActivity.*com\.silencer3zz\.fandian\.live', foreground):
+    raise AssertionError('Second back did not background app')
+adb('shell', 'am', 'start', '-n', 'com.silencer3zz.fandian.live/com.silencer3zz.fandian.MainActivity')
+find('记一餐')
+print('PASS back to home, background and resume')
