@@ -429,7 +429,7 @@ function saveCloudMeta(updatedAt,snapshot=stateSnapshot()) {
   localStorage.setItem(CLOUD_META_KEY,JSON.stringify({userId:cloudSession?.user?.id,updatedAt,snapshot}));
 }
 function hasLocalRecords() {
-  return Boolean(state.profile||Object.values(state.entries||{}).some(items=>items?.length)||Object.values(state.activities||{}).some(items=>items?.length)||(state.customFoods||[]).length||(state.weights||[]).length);
+  return Boolean(state.profile||Object.values(state.entries||{}).some(items=>items?.length)||Object.values(state.activities||{}).some(items=>items?.length)||Object.keys(state.steps||{}).length||(state.customFoods||[]).length||(state.weights||[]).length);
 }
 function applyCloudState(remote) {
   applyingCloudData=true;
@@ -737,7 +737,7 @@ function renderCloudSyncCard() {
     <p class="note cloud-note">未登录时数据只保存在本机；登录后，资料和饮食、运动记录会同步到你的 Supabase 项目（东京区域）。退出账号不会删除本机记录。</p></section>`;
 }
 function renderProfile() {
-  if(!state.profile) return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>登录已有账号可以恢复其他设备上的记录。</p></div></div>${renderCloudSyncCard()}${renderSetup()}`;
+  if(!state.profile) return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>登录已有账号可以恢复其他设备上的记录。</p></div></div>${window.FandianNativeBridge?.updates?'<button class="setting-row" data-action="check-web"><span>检查网页更新</span><small></small></button>':''}${renderCloudSyncCard()}${renderSetup()}`;
   const p=state.profile, bmi=bmiInfo(p), plan=calcPlan();
   const goalLabels={减脂:'温和减脂',增肌:'增肌参考',保持不变:'维持现状'};
   return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>可保存在本机，也可登录账号同步到其他设备。</p></div></div>
@@ -855,7 +855,7 @@ function openFoodModal(foodId) {
   document.querySelector('[data-add-entry]').addEventListener('click',()=>{
     const amount=Number(document.getElementById('foodAmount').value);
     if(!Number.isFinite(amount)||amount<minAmount||amount>maxAmount||(unit==='瓣'&&!Number.isInteger(amount))||(unit==='个'&&!Number.isInteger(amount*2))) return showToast(unit==='瓣'?'请输入完整的瓣数':unit==='个'?'请输入整数或半个':'请填写有效份量');
-    const grams=foodAmountGrams(food,amount),r=grams/100;
+    const grams=foodAmountGrams(food,amount);
     const entry=mealEntry(food,grams,document.getElementById('foodMeal').value);
     state.entries[selectedDate]=[...(state.entries[selectedDate]||[]),entry];
     state.recentFoods=[food.id,...(state.recentFoods||[]).filter(id=>id!==food.id)].slice(0,8);

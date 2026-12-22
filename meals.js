@@ -306,24 +306,28 @@ function reviewMeal(canvas,date){
   const foods=allFoods(),img=$('.shot-image img');
   img.src=canvas.toDataURL('image/jpeg',.8);
   let seq=0, pending=false, saving=false;
+  const lastGrams=new Map();
+  for(const d of Object.keys(state.entries).filter(d=>d<=date).sort().reverse()){
+    for(const x of [...byDate(d)].reverse())if(!lastGrams.has(x.foodId)&&x.grams>0&&x.grams<=5000)lastGrams.set(x.foodId,Number(x.grams));
+  }
   const fields=()=>[...box.querySelectorAll('article')];
   function recalc(){
     let energy=0,ok=fields().length>0;
     for(const field of fields()){
       const f=field.chosen,g=Number(field.querySelector('.grams').value);
-      const valid=f && Number.isFinite(g)&&g>0&&g<=5000;
+      const valid=f && Number.isFinite(g)&&g>=1&&g<=5000;
       if(valid)energy+=f.k*g/100;else ok=false;
       field.querySelector('output').textContent=valid?fmt(f.k*g/100)+' 千卡':'待确认';
     }
     commit.disabled=!ok||saving||pending;
     commit.textContent=saving?'正在保存…':ok?'确认记录 · '+fmt(energy)+' 千卡':'请核对食物和克数';
   }
-  function addRow({food,grams,hint='',choices=[],label='手动选择'}={}){
+  function addRow({food,grams,hint='',choices=[],label='手动选择',region=''}={}){
     const row=document.createElement('article');
     row.innerHTML=`<div class="meal-tools"><small></small><button aria-label="移除这道菜" class="remove">×</button></div>
       <div class="field"><input type="search" class="dish" placeholder="输入菜名搜索" autocomplete="off" aria-label="菜名"></div>
       <div class="picks"></div>
-      <div class="meal-tools"><label><input class="grams" type="number" aria-label="可食克数" min="1" max="5000" inputmode="decimal"> 克</label><span class="unit"></span><output></output></div>
+      <div class="meal-tools"><label><input class="grams" type="number" aria-label="可食克数" min="1" max="5000" step="any" inputmode="decimal"> 克</label><span class="unit"></span><output></output></div>
       <div class="amounts"></div>`;
     box.append(row);
     const dish=row.querySelector('.dish'),weight=row.querySelector('.grams'),picks=row.querySelector('.picks');
@@ -337,13 +341,18 @@ function reviewMeal(canvas,date){
     }
     function select(f,amount){
       row.chosen=f;dish.value=f?.name||'';weight.value=f?(amount||f.g):'';
-      caption.textContent=hint?'待匹配 · '+hint:label;
+      caption.textContent=f&&region?region+' · 已选，可修改份量':hint&&!f?'待匹配 · '+hint:label;
       row.querySelector('.unit').textContent=f?fmt(f.k)+' 千卡/100克':'';
-      buttons(choices.filter(x=>x!==f).slice(0,3));
+      buttons(f?[]:choices.slice(0,6));
       amounts.replaceChildren();
       if(f){
         const unit=foodCountUnit(f)||'份';
         const portions=f.id==='bigpotrice'||f.id==='rice'?[50,100,150,200,250]:[.5,1,1.5,2].map(n=>n*f.g);
+        const prev=lastGrams.get(f.id);
+        if(prev&&prev!==Number(weight.value)){
+          const reuse=document.createElement('button');reuse.textContent='上次 '+fmt(prev)+'克';
+          reuse.onclick=()=>{weight.value=prev;recalc();};amounts.append(reuse);
+        }
         for(const g of portions){
           const b=document.createElement('button');
           b.textContent=['bigpotrice','rice'].includes(f.id)?g+'克':(g/f.g)+unit;
@@ -352,18 +361,19 @@ function reviewMeal(canvas,date){
       }
       recalc();
     }
-    dish.onfocus=()=>{dish.select();if(!dish.value)buttons([...choices,...foods.filter(f=>f.cat==='大锅菜')].slice(0,12));};
+    dish.onfocus=()=>{dish.select();if(choices.length)buttons(choices);else if(!dish.value)buttons(foods.filter(f=>f.cat==='大锅菜').slice(0,12));};
     dish.oninput=()=>{
       const q=dish.value.trim();
-      const matches=foods.filter(f=>f.name.includes(q));
+      const matches=foods.filter(f=>f.name.includes(q)).sort((a,b)=>(b.name===q)-(a.name===q));
       row.chosen=null;amounts.replaceChildren();row.querySelector('.unit').textContent='';
-      if(q&&matches.length===1&&matches[0].name===q)select(matches[0]);
+      if(q&&matches[0]?.name===q)select(matches[0]);
       else{buttons(matches.slice(0,14));if(!matches.length)picks.textContent='未找到，换个关键词试试';recalc();}
     };
     weight.oninput=recalc;
     row.querySelector('.remove').onclick=()=>{row.remove();recalc();};
     select(food,grams);
     if(!food&&hint)dish.placeholder=hint+' · 请选食物';
+    if(region)dish.placeholder='点下方候选，或输入菜名';
     return row;
   }
   function busy(value){
@@ -372,10 +382,11 @@ function reviewMeal(canvas,date){
     el.querySelectorAll('.manual,.single,.tray,.send').forEach(b=>b.disabled=value);
   }
   function canReplace(){
-    return !pending&&(!fields().length||confirm('重新识别会替换下方菜品和克数，继续吗？'));
+    return !pending&&(!fields().some(x=>x.chosen)||confirm('重新识别会替换下方菜品和克数，继续吗？'));
   }
   async function local(regions,append=false){
-    if(!append&&!canReplace()||pending)return;
+    if(pending || (!append&&!canReplace()))return;
+    if(append&&fields().length===1&&!fields()[0].chosen)append=false;
     const id=++seq;
     busy(true);status.textContent='正在手机上识别…';
     const timer=setTimeout(()=>{
@@ -390,9 +401,9 @@ function reviewMeal(canvas,date){
         const candidates=ids.map(id=>foods.find(f=>f.id===id)).filter(Boolean);
         const first=foods.find(f=>f.id===ids[0]);
         const tag=rows.length===4?['左上','右上','左下','右下'][i]:append?'点选区域':'整图';
-        addRow({food:first,choices:candidates,label:tag+' · '+(first?'候选菜名，默认份量':'请手动匹配')});
+        addRow({region:tag,choices:candidates,label:tag+' · '+(first?'请选择食物':'未识别，请核对')});
       });
-      status.textContent='本机候选按常见份量预填。点照片可追加局部识别，点菜名可换菜。';
+      status.textContent='点选匹配的菜，再核对默认份量。可点照片追加局部识别，或移除空格。';
     }catch(e){if(seq===id)status.textContent='本机识别未完成，仍可手动加菜。';}
     finally{clearTimeout(timer);if(seq===id)busy(false);}
   }
