@@ -24,9 +24,11 @@ body { margin: 0; min-width: 320px; background: var(--paper); }
 button, input, select { font: inherit; }
 button { color: inherit; }
 .app-shell { width: min(100%, 760px); min-height: 100dvh; margin: 0 auto; position: relative; background: var(--paper); }
-.topbar { height: 70px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+.topbar { height: 70px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; position: relative; }
+.holiday-lights { position: absolute; top: 0; left: 0; width: 100%; height: 13px; pointer-events: none; }
 .brand { color: var(--ink); display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.6px; text-decoration: none; }
-.brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 11px; background: var(--green); color: white; font-size: 16px; }
+.brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 11px; background: var(--green); color: white; font-size: 16px; position: relative; }
+.brand-mark::after { content: '🎅'; position: absolute; top: -13px; right: -9px; font-size: 16px; line-height: 1; transform: rotate(15deg); pointer-events: none; }
 .brand-dot { color: #9aba67; }
 .icon-button { width: 39px; height: 39px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--green); font-weight: 700; cursor: pointer; }
 .main-content { padding: 4px 22px 110px; }
