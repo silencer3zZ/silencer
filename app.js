@@ -623,6 +623,7 @@ function render() {
   if(activeTab==='foods') root.innerHTML=renderFoods();
   if(activeTab==='activity') root.innerHTML=renderActivity();
   if(activeTab==='profile') root.innerHTML=renderProfile();
+  if(activeTab==='diagnostics') root.innerHTML=renderDiagnostics();
   bindView();
   showUpdateState();
   if(activeTab==="home") showPhotoStrip();
@@ -757,8 +758,85 @@ function renderCloudSyncCard() {
     ${signedIn?`<div class="cloud-account"><span>当前账号</span><strong>${esc(accountEmail())}</strong></div><div class="cloud-actions"><button class="secondary-button" data-action="cloud-sync" ${cloudBusy?'disabled':''}>↻ 立即同步</button><button class="text-button" data-action="cloud-logout">退出账号</button></div>`:`<p class="cloud-description">用同一个邮箱账号登录 iPhone 和安卓，饮食、运动与身体资料就能在两台设备间同步。</p><div class="cloud-form"><div class="field"><label for="cloudEmail">邮箱</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="cloudPassword">密码</label><input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 位"></div></div><div class="cloud-actions"><button class="primary-button" data-action="cloud-login" ${cloudBusy?'disabled':''}>登录</button><button class="secondary-button" data-action="cloud-signup" ${cloudBusy?'disabled':''}>注册并同步</button></div>`}
     <p class="note cloud-note">未登录时数据只保存在本机；登录后，资料和饮食、运动记录会同步到你的 Supabase 项目（东京区域）。退出账号不会删除本机记录。</p></section>`;
 }
+// Diagnostics only records a short allowlisted trace while the user enables it.
+let diagnosticEnabled=false;
+let diagnosticEvents=[];
+function diagnosticLog(value){
+  if(!diagnosticEnabled)return;
+  diagnosticEvents.push(value);
+  if(diagnosticEvents.length>100)diagnosticEvents.shift();
+}
+function diagnosticTarget(element){
+  const b=element?.closest?.('button');
+  if(!b)return null;
+  if(b.hasAttribute('data-photo-tool'))return b.dataset.action==='photo'?'拍照记餐':'照片回顾';
+  if(b.hasAttribute('data-food'))return '食物加号';
+  if(b.hasAttribute('data-category'))return '食物分类';
+  if(b.hasAttribute('data-tab'))return '底部导航';
+  if(b.hasAttribute('data-close-button')||b.classList.contains('modal-close'))return '关闭弹窗';
+  if(b.hasAttribute('data-add-entry'))return '保存食物';
+  return null;
+}
+for(const name of ['pointerdown','pointerup','click']){
+  document.addEventListener(name,e=>{
+    const target=diagnosticTarget(e.target);
+    if(!target||!diagnosticEnabled)return;
+    diagnosticLog(target+' '+name);
+    if(name==='click'&&['拍照记餐','照片回顾','食物加号'].includes(target)){
+      setTimeout(()=>{
+        const el=document.querySelector('#modalRoot .modal');
+        if(!el)return diagnosticLog(target+' 弹窗未创建');
+        const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+        const hit=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,box.left+box.width/2)),Math.max(0,Math.min(innerHeight-1,box.top+Math.min(30,box.height/2))));
+        diagnosticLog(target+' 弹窗已创建 '+(box.width>0&&box.height>0&&style.display!=='none'&&style.visibility!=='hidden'?'有尺寸':'不可见')+
+          (hit&&(hit===el||el.contains(hit))?' 可触达':' 可能被遮挡'));
+      },350);
+    }
+  },true);
+}
+window.addEventListener('error',e=>{
+  if(!diagnosticEnabled)return;
+  const file=String(e.filename||'').split('/').pop().split('?')[0];
+  diagnosticLog('程序错误 '+(['app.js','meals.js','native-bridge.bundle.js'].includes(file)?file:'其他文件')+':'+(Number(e.lineno)||0));
+});
+window.addEventListener('unhandledrejection',()=>diagnosticLog('异步操作失败'));
+function diagnosticReport(){
+  const ua=navigator.userAgent;
+  const android=ua.match(/Android [0-9.]+/)?.[0]||'非安卓';
+  const engine=ua.match(/(?:Chrome|Chromium)\/([0-9.]+)/)?.[1]||'未知';
+  const build=typeof webVersion==='number'&&webVersion?String(webVersion):'内置或网页';
+  return ['饭点操作自检','安卓版本 '+android,'WebView '+engine,'网页版本 '+build,
+    '屏幕 '+innerWidth+'×'+innerHeight,'诊断记录 '+(diagnosticEnabled?'进行中':'已停止'),
+    ...diagnosticEvents].join('\n');
+}
+function renderDiagnostics(){
+  return `<div class="page-heading"><div><h1>操作自检</h1><p>帮助排查按钮没有反应的问题</p></div></div>
+    <section class="card"><p class="note">开启后，返回问题页面点击无反应的按钮，再回到这里复制结果发给我。只记录按钮事件、弹窗状态及错误位置，不记录食物名称、账号、身体数据或照片。退出应用后记录消失。</p>
+    <div class="meal-tools"><button class="primary-button" data-action="diagnostics-start">${diagnosticEnabled?'重新开始':'开始自检'}</button>
+    <button class="secondary-button" data-action="diagnostics-stop">停止记录</button></div>
+    <label for="diagnosticReport">自检结果</label><textarea id="diagnosticReport" readonly rows="12" style="width:100%;margin:10px 0;padding:10px;font-size:13px;border:1px solid #ccd8cd;border-radius:10px">${esc(diagnosticReport())}</textarea>
+    <div class="meal-tools"><button class="primary-button" data-action="diagnostics-copy">复制结果</button><button class="secondary-button" data-action="diagnostics-return">返回我的</button></div>
+    <p id="diagnosticNotice" class="note" role="status"></p></section>`;
+}
+function startDiagnostic(){
+  diagnosticEvents=[];diagnosticEnabled=true;diagnosticLog('已开始');
+  render();showToast('自检已开启，请去点击有问题的按钮');
+}
+function stopDiagnostic(){diagnosticLog('已停止');diagnosticEnabled=false;render();}
+async function copyDiagnostic(){
+  const field=document.getElementById('diagnosticReport');
+  field.value=diagnosticReport();
+  try{
+    if(!navigator.clipboard?.writeText)throw Error();
+    await navigator.clipboard.writeText(field.value);
+    document.getElementById('diagnosticNotice').textContent='已复制，可以粘贴发送。';
+  }catch{
+    field.focus();field.select();
+    document.getElementById('diagnosticNotice').textContent='请长按选中的内容并复制。';
+  }
+}
 function renderProfile() {
-  if(!state.profile) return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>登录已有账号可以恢复其他设备上的记录。</p></div></div>${window.FandianNativeBridge?.updates?'<button class="setting-row" data-action="check-web"><span>检查网页更新</span><small></small></button>':''}${renderCloudSyncCard()}${renderSetup()}`;
+  if(!state.profile) return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>登录已有账号可以恢复其他设备上的记录。</p></div></div><button class="setting-row" data-action="diagnostics"><span>操作自检</span><span>›</span></button>${window.FandianNativeBridge?.updates?'<button class="setting-row" data-action="check-web"><span>检查网页更新</span><small></small></button>':''}${renderCloudSyncCard()}${renderSetup()}`;
   const p=state.profile, bmi=bmiInfo(p), plan=calcPlan();
   const goalLabels={减脂:'温和减脂',增肌:'增肌参考',保持不变:'维持现状'};
   return `<div class="page-heading"><div><div class="eyebrow">资料与偏好</div><h1>我的记录</h1><p>可保存在本机，也可登录账号同步到其他设备。</p></div></div>
@@ -767,7 +845,7 @@ function renderProfile() {
     <section class="card body-data-actions"><div><strong>清除身体数据</strong><p class="note">清除个人身体资料和体重记录，不影响饮食、运动或步数。</p></div><button class="secondary-button" data-action="clear-body-data">清除</button></section>
     <div class="stats-grid"><div class="stat-card"><span>身高</span><strong>${fmt(p.height)}<small> cm</small></strong></div><div class="stat-card"><span>体重</span><strong>${fmt(p.weight,1)}<small> kg</small></strong></div><div class="stat-card"><span>BMI</span><strong>${fmt(bmi.bmi,1)}<small>${bmi.label?' · '+bmi.label:''}</small></strong></div></div>
     ${plan?`<div class="card" style="margin-top:11px"><div class="section-heading" style="margin:0 0 12px"><h2>每日摄入参考</h2></div><div class="macro-value">${fmt(plan.target)} <small>千卡 / 天</small></div><p class="note">估算维持量约 ${fmt(plan.maintenance)} 千卡。${esc(plan.note)}。</p></div>`:`<div class="warning-box" style="margin-top:11px">未满 18 岁不自动生成成人热量目标。可以继续记录饮食；如需体重管理计划，请和监护人及专业人员一起制定。</div>`}
-    <div class="section-heading"><h2>数据与设置</h2></div><div class="settings-list"><button class="setting-row" data-action="edit-profile"><span>修改身体数据与目标</span><span>›</span></button><button class="setting-row" data-action="add-custom"><span>添加自己的食物</span><span>›</span></button><button class="setting-row" data-action="export"><span>导出数据备份</span><span>↓</span></button><button class="setting-row" data-action="import"><span>导入数据备份</span><span>↑</span></button>${window.FandianNativeBridge?.updates?'<button class="setting-row" data-action="check-web"><span>检查网页更新</span><small></small></button>':''}</div>
+    <div class="section-heading"><h2>数据与设置</h2></div><div class="settings-list"><button class="setting-row" data-action="diagnostics"><span>操作自检</span><span>›</span></button><button class="setting-row" data-action="edit-profile"><span>修改身体数据与目标</span><span>›</span></button><button class="setting-row" data-action="add-custom"><span>添加自己的食物</span><span>›</span></button><button class="setting-row" data-action="export"><span>导出数据备份</span><span>↓</span></button><button class="setting-row" data-action="import"><span>导入数据备份</span><span>↑</span></button>${window.FandianNativeBridge?.updates?'<button class="setting-row" data-action="check-web"><span>检查网页更新</span><small></small></button>':''}</div>
     <div class="recommendation"><strong>使用小提示</strong>BMI 只是筛查指标，不能单独判断健康。食物热量受品牌、份量和做法影响，记录适合用来观察趋势，不必因为某一餐超过参考值而焦虑。</div>
     <p class="note" style="margin-top:15px">饮食、运动与步数保存在本机；登录账号后会同步到 Supabase。<a href="privacy.html" target="_blank" rel="noopener">查看隐私说明</a></p>`;
 }
@@ -803,6 +881,11 @@ document.getElementById('app').addEventListener('click',e=>{
   }else if(b.hasAttribute('data-action'))handleAction(b.dataset.action);
 });
 function handleAction(action) {
+  if(action==='diagnostics') {activeTab='diagnostics';render();window.scrollTo(0,0);}
+  if(action==='diagnostics-start') startDiagnostic();
+  if(action==='diagnostics-copy') copyDiagnostic();
+  if(action==='diagnostics-stop') stopDiagnostic();
+  if(action==='diagnostics-return') setTab('profile');
   if(action==='goto-foods') setTab('foods');
   if(action==='goto-activity') setTab('activity');
   if(action==='add-exercise') addExerciseFromForm();
