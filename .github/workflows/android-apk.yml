@@ -92,11 +92,12 @@ jobs:
       - name: Exercise app on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 29
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
+            adb shell dumpsys webviewupdate | head -30
             adb install /tmp/fandian-test.apk
             python3 scripts/emulator-test.py
