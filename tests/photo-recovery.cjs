@@ -5,6 +5,7 @@ const fs=require('fs'),assert=require('assert/strict');
  try{
   const page=await browser.newPage({viewport:{width:360,height:740},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  page.on('dialog',dialog=>dialog.accept());
   await page.route('**/*',r=>{const f=new URL(r.request().url()).pathname.slice(1)||'index.html';return /^[a-z0-9.\-]+$/i.test(f)&&fs.existsSync(f)?r.fulfill({path:f}):r.abort()});
   await page.goto('https://localhost/');
   await page.evaluate(()=>{
@@ -19,6 +20,23 @@ const fs=require('fs'),assert=require('assert/strict');
   assert.match(await page.locator('.shot-status').innerText(),/识别未完成/);
   await page.evaluate(()=>{window.FandianNativeBridge.cloudPhoto=async()=>({status:401})});
   await page.locator('.online summary').click();
+  await page.evaluate(()=>{
+    window.Capacitor={Plugins:{CapacitorHttp:{post:async options=>{
+      window.testCloudOptions=options;
+      return {status:200,data:{choices:[{message:{content:JSON.stringify({items:[{id:'rice',name:'米饭',grams:50}]})}}]}};
+    }}}};
+  });
+  await page.locator('.online input[type=password]').fill('test-doubao-key');
+  await page.locator('.online .send').click();
+  await page.waitForFunction(()=>document.querySelector('.shot-status')?.textContent.includes('确认后才记入'));
+  const request=await page.evaluate(()=>window.testCloudOptions);
+  assert.equal(request.url,'https://ark.cn-beijing.volces.com/api/v3/chat/completions');
+  assert.equal(request.data.model,'doubao-seed-2-0-mini-260428');
+  assert.deepEqual(request.data.thinking,{type:'disabled'});
+  assert.match(request.data.messages[0].content[0].image_url.url,/^data:image\/jpeg;base64,/);
+  assert.equal(await page.locator('.online input[type=password]').inputValue(),'');
+  await page.locator('.online summary').click();
+  await page.locator('.cloud-provider').selectOption('bailian');
   await page.locator('.online input[type=password]').fill('test-key');
   await page.locator('.online .send').click();
   await page.waitForFunction(()=>document.querySelector('.shot-status')?.textContent.includes('未授权'));
