@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs');
 const app=fs.readFileSync('app.js','utf8');
-const prefix=app.split('function foodImage')[0]+'\n'+app.match(/^function foodCountUnit.*$/m)[0];
+const prefix=app.split('function foodImage')[0]+'\n'+app.match(/^function foodCountUnit[^\{]*\{[^}]*\}/m)[0];
 const {photoSuggestions,FOOD_SEED}=new Function(prefix+'\n'+fs.readFileSync('meals.js','utf8')+'\nreturn {photoSuggestions,FOOD_SEED}')();
 test('a manually corrected dish can be suggested in another slot without auto-saving',()=>{
  const v=Array(512).fill(0);v[0]=10000;

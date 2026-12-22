@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">饭点·新版</string>
-    <string name="title_activity_main">饭点·新版</string>
+    <string name="app_name">饭点</string>
+    <string name="title_activity_main">饭点</string>
     <string name="package_name">com.silencer3zz.fandian.live</string>
     <string name="custom_url_scheme">com.silencer3zz.fandian.live</string>
     <string name="background_notification_title">Measuring your health and fitness data.</string>    <string name="background_notification_description">The app is running in the background.</string>    <string name="privacy_policy_url">https://silencer3zz.github.io/silencer/privacy.html</string>

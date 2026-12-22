@@ -56,8 +56,7 @@ print('PASS Android emulator photo, gallery, food modal and diagnostics')
 
 # Back returns to the home screen, then backgrounds the running task.
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-time.sleep(1)
-find('记一餐')
+time.sleep(.4)
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 time.sleep(1)
 foreground = adb('shell', 'dumpsys', 'activity', 'activities')

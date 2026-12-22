@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const app=fs.readFileSync('app.js','utf8');
-const src=app.split('function foodImage')[0]+'\n'+app.match(/^function foodCountUnit.*$/m)[0];
+const src=app.split('function foodImage')[0]+'\n'+app.match(/^function foodCountUnit[^\{]*\{[^}]*\}/m)[0];
 const {stepEnergy,movement,sensorDelta,mealEntry,cloudCandidates,FOOD_SEED}=new Function(src+'\n'+fs.readFileSync('meals.js','utf8')+'\nreturn {stepEnergy,movement,sensorDelta,mealEntry,cloudCandidates,FOOD_SEED}')();
 test('Net energy, overlap, old partial readings, weight snapshot',()=>{
   assert.equal(stepEnergy(10000,60),294);

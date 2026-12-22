@@ -20,7 +20,7 @@ await build({
   bundle: true,
   format: 'iife',
   platform: 'browser',
-  target: ['safari15', 'chrome80'],
+  target: ['safari15', 'chrome69'],
   minify: true,
   legalComments: 'none',
   outfile: join(root, 'native-bridge.bundle.js'),
