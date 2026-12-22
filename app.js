@@ -778,22 +778,30 @@ function bindView() {
     const foods=visibleFoods();
     document.querySelector('.food-list').innerHTML=renderFoodCards(foods);
     document.querySelector('.search-clear').style.display=searchText?'':'none';
-    document.querySelectorAll('[data-food]').forEach(b=>b.addEventListener('click',()=>openFoodModal(b.dataset.food)));
-    document.querySelectorAll('[data-action="add-custom"]').forEach(b=>b.addEventListener('click',openCustomFoodModal));
   });
-  document.querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;render();}));
   document.querySelector('[data-date-picker]')?.addEventListener('change',event=>{if(event.target.value){selectedDate=event.target.value;render();}});
-  document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;render();}));
-  document.querySelectorAll('[data-food]').forEach(b=>b.addEventListener('click',()=>openFoodModal(b.dataset.food)));
-  document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{state.entries[selectedDate]=(state.entries[selectedDate]||[]).filter(x=>x.id!==b.dataset.delete);save();render();showToast('已删除这条记录');}));
-  document.querySelectorAll('[data-delete-exercise]').forEach(b=>b.addEventListener('click',()=>{state.activities[selectedDate]=(state.activities[selectedDate]||[]).filter(x=>x.id!==b.dataset.deleteExercise);save();render();showToast('已删除运动记录');}));
   document.getElementById('activityType')?.addEventListener('change',updateExercisePreview);
   document.getElementById('activityMinutes')?.addEventListener('input',updateExercisePreview);
   document.getElementById('activityManualKcal')?.addEventListener('input',updateExercisePreview);
-  document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-goal]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}));
-  document.querySelectorAll('[data-action]:not([data-photo-tool])').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action)));
   if(document.getElementById('activityType')) updateExercisePreview();
 }
+document.getElementById('app').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b||b.disabled||b.hasAttribute('data-photo-tool'))return;
+  if(b.hasAttribute('data-date')){selectedDate=b.dataset.date;render();}
+  else if(b.hasAttribute('data-category')){activeCategory=b.dataset.category;render();}
+  else if(b.hasAttribute('data-food'))openFoodModal(b.dataset.food);
+  else if(b.hasAttribute('data-delete')){
+    state.entries[selectedDate]=(state.entries[selectedDate]||[]).filter(x=>x.id!==b.dataset.delete);
+    save();render();showToast('已删除这条记录');
+  }else if(b.hasAttribute('data-delete-exercise')){
+    state.activities[selectedDate]=(state.activities[selectedDate]||[]).filter(x=>x.id!==b.dataset.deleteExercise);
+    save();render();showToast('已删除运动记录');
+  }else if(b.hasAttribute('data-goal')){
+    document.getElementById('app').querySelectorAll('[data-goal]').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');
+  }else if(b.hasAttribute('data-action'))handleAction(b.dataset.action);
+});
 function handleAction(action) {
   if(action==='goto-foods') setTab('foods');
   if(action==='goto-activity') setTab('activity');
@@ -836,8 +844,9 @@ async function openBodyClearLink() {
   showToast(cloudSession?'身体数据已清除并同步':'身体数据已清除');
 }
 function readProfileForm() {
-  const goal=document.querySelector('[data-goal].selected')?.dataset.goal||state.profile?.goal||'保持不变';
-  return {name:document.getElementById('pName').value.trim(),sex:document.getElementById('pSex').value,age:Number(document.getElementById('pAge').value),height:Number(document.getElementById('pHeight').value),weight:Number(document.getElementById('pWeight').value),activity:document.getElementById('pActivity').value,goal};
+  const form=document.querySelector('#modalRoot .modal')||document.getElementById('app');
+  const goal=form.querySelector('[data-goal].selected')?.dataset.goal||state.profile?.goal||'保持不变';
+  return {name:form.querySelector('#pName').value.trim(),sex:form.querySelector('#pSex').value,age:Number(form.querySelector('#pAge').value),height:Number(form.querySelector('#pHeight').value),weight:Number(form.querySelector('#pWeight').value),activity:form.querySelector('#pActivity').value,goal};
 }
 function validateProfile(p) {
   if(!p.age||p.age<10||p.age>100) return '年龄请填写 10–100 岁';
@@ -856,7 +865,8 @@ function openProfileModal() {
   document.querySelector('[data-save-profile]').addEventListener('click',saveProfileFromForm);
   document.querySelector('[data-close-button]').addEventListener('click',closeModal);
   document.querySelector('.modal-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
-  document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-goal]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}));
+  const form=document.querySelector('#modalRoot .modal');
+  form.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{form.querySelectorAll('[data-goal]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}));
 }
 function openFoodModal(foodId) {
   const food=allFoods().find(f=>f.id===foodId);if(!food)return;
