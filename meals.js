@@ -390,7 +390,8 @@ function photoSuggestions(result,patterns,foods,previous){
     const best=known[0],conflict=best&&known.some(m=>best.similarity-m.similarity<.035&&
       (m.item.foodId!==best.item.foodId||m.item.grams!==best.item.grams));
     const match=best&&!conflict&&find(ids[0])?best:null;
-    const food=match?find(match.item.foodId):certain&&!conflict?find(ids[0]):null;
+    const disagrees=remembered&&remembered.item.foodId!==ids[0];
+    const food=disagrees?null:match?find(match.item.foodId):certain&&!conflict?find(ids[0]):null;
     const grams=food?(match?.item.grams||previous.get(food.id)||food.g):null;
     const source=match&&match.slot===i&&match.similarity>=.95&&ids[0]===food.id&&certain?match.source:null;
     return {choices,food,grams,source,reason:match?'常吃份量':food&&previous.has(food.id)?'上次份量':'参考份量'};

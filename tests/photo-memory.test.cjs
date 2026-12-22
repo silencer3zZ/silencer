@@ -9,6 +9,6 @@ test('a manually corrected dish can be suggested in another slot without auto-sa
  const input={rows:[['rice','porridge'],['bigpotpepper','bigpoteggplant']],scores:[[.4,.3],[.4,.3]],vectors:[u,v]};
  const {suggestions,auto}=photoSuggestions(input,patterns,FOOD_SEED,new Map());
  assert.equal(suggestions[1].choices[0].id,'bigpotlettucepork');
- assert.equal(suggestions[1].food.id,'bigpotpepper');
+ assert.equal(suggestions[1].food,null);
  assert.equal(auto,false);
 });
