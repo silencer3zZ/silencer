@@ -22,6 +22,14 @@ public class MainActivity extends BridgeActivity {
             bridgeBuilder.setServerPath(new ServerPath(ServerPath.PathType.BASE_PATH,dir.getAbsolutePath()));
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        android.view.View content = findViewById(android.R.id.content);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content,(view,insets)->{
+            int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout();
+            androidx.core.graphics.Insets safe=insets.getInsets(bars);
+            view.setPadding(safe.left,safe.top,safe.right,safe.bottom);
+            return new androidx.core.view.WindowInsetsCompat.Builder(insets).setInsets(bars,androidx.core.graphics.Insets.NONE).build();
+        });
+        androidx.core.view.ViewCompat.requestApplyInsets(content);
         if(trial) getWindow().getDecorView().postDelayed(()->{
             if(!pageReady && !isFinishing() && !isDestroyed()) recreate();
         },15000);

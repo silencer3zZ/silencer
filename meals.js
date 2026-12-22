@@ -31,7 +31,7 @@ function stepPanel(record,native){
 }
 function storeSteps(date,count,source){
   if(!Number.isSafeInteger(count)||count<0||count>200000||!state.profile) return showToast('步数应为 0 到 200000 的整数');
-  state.steps??={};
+  state.steps=state.steps||{};
   state.steps[date]={count,source,kcal:stepEnergy(count,state.profile.weight),fetchedAt:new Date().toISOString()};
   save(); render();showToast(`已记 ${fmt(count)} 步 · 约 ${fmt(state.steps[date].kcal)} 千卡`);
 }
@@ -114,7 +114,7 @@ function startUpdates(){
 
 function mealEntry(food,grams,meal){
   const unit=foodCountUnit(food),ratio=grams/100;
-  return {id:crypto.randomUUID(),foodId:food.id,name:food.name,grams,
+  return {id:recordId(),foodId:food.id,name:food.name,grams,
     quantity:unit?grams/food.g:undefined,unit:unit||undefined,meal,
     k:food.k*ratio,p:food.p*ratio,c:food.c*ratio,f:food.f*ratio,createdAt:new Date().toISOString()};
 }
@@ -204,7 +204,7 @@ async function gallery(){
       const rows=photos.slice(0,18);
       if(!last&&!rows.length)grid.innerHTML='<p class="note">拍照记餐后，在这里回顾每一餐。</p>';
       grid.append(...rows.map(photoButton));
-      last=rows.at(-1)?.id;more.hidden=photos.length<19;
+      last=rows[rows.length-1]?.id;more.hidden=photos.length<19;
     }catch{more.textContent='照片暂时无法读取，点此重试';}
     more.disabled=false;
   }
@@ -445,7 +445,7 @@ function reviewMeal(canvas,date){
       if($('.keep').checked){
         const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.8));
         if(!photo)throw Error();
-        const now=Date.now(),id=now+'-'+crypto.randomUUID();
+        const now=Date.now(),id=now+'-'+recordId();
         await photoStore('readwrite',s=>s.add({id,date,meal,owner,photo,expires:now+365*photoDay,items,
           entryIds:items.map(x=>x.id),thumb:cropMeal(canvas,.5,.5,1,192)}));
         savedId=id;
@@ -460,6 +460,6 @@ function reviewMeal(canvas,date){
       status.textContent='未保存，请检查本机空间，或取消保留照片后再试。';
       showToast('未保存，请检查存储空间');saving=false;busy(false);el.querySelector('.modal-close').disabled=false;return;
     }
-    selectedDate=date;closeModal();setTab(state.profile?'home':'foods');showToast('已记入'+meal+' · '+fmt(sums(items).k)+' 千卡');
+    selectedDate=date;closeModal();setTab('home');showToast('已记入'+meal+' · '+fmt(sums(items).k)+' 千卡');
   };
 }

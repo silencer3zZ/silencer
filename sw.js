@@ -1,6 +1,6 @@
-const CACHE='fandian-static-v14';
+const CACHE='fandian-static-v15';
 const FILES=['./','./index.html','./styles.css','./app.js','./meals.js','./native-bridge.bundle.js','./supabase-config.js','./manifest.webmanifest','./icon.svg','./privacy.html'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(file,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('fandian-static-') && key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||new URL(event.request.url).origin!==location.origin)return;
