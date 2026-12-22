@@ -558,6 +558,7 @@ function fmt(n,d=0) { return Number(n||0).toLocaleString('zh-CN',{maximumFractio
 function foodCountUnit(food) { return food.u==='个'||food.u==='瓣'?food.u:null; }
 function foodAmountGrams(food,amount) { return Number(amount)*(foodCountUnit(food)?Number(food.g):1); }
 function entryAmountLabel(entry) {
+  if(entry.unit==='毫升') return `${fmt(entry.grams)} 毫升`;
   if((entry.unit==='个'||entry.unit==='瓣')&&Number(entry.quantity)>0) {
     const quantity=Number(entry.quantity);
     return `${fmt(quantity,Number.isInteger(quantity)?0:1)} ${entry.unit}（约 ${fmt(entry.grams)} 克）`;

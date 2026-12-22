@@ -265,7 +265,7 @@ button { color: inherit; }
 .picks {margin:6px 0;max-height:130px;overflow:auto}
 .picks button,.amounts button {border:none;background:var(--green-soft);color:var(--green);border-radius:9px;min-height:32px;padding:4px 8px;font-size:12px}
 .amounts button {flex:auto;background:var(--paper)}
-.shot .commit {position:sticky;bottom:0;margin-top:10px;min-height:46px;font-size:14px}
+.shot .commit {position:static;margin-top:10px;min-height:46px;font-size:14px}
 .shot button:disabled {opacity:.65}
 .gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .meal-strip {overflow-x:auto}
