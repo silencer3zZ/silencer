@@ -34,4 +34,10 @@ public class MainActivity extends BridgeActivity {
             if(!pageReady && !isFinishing() && !isDestroyed()) recreate();
         },15000);
     }
+    @Override public void onBackPressed() {
+        if (bridge == null || bridge.getWebView() == null) { moveTaskToBack(true); return; }
+        bridge.getWebView().evaluateJavascript("window.fandianHandleBack ? window.fandianHandleBack() : false", value -> {
+            if ("true".equals(value)) moveTaskToBack(true);
+        });
+    }
 }

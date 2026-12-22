@@ -1017,3 +1017,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 startUpdates();
 startPhotoRetention();
 if(!window.FandianNativeBridge?.isNative && 'serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+let fandianLastBack=0;
+window.fandianHandleBack=function(){
+  if(document.querySelector('#modalRoot .modal')){closeModal();setTab('home');fandianLastBack=Date.now();showToast('已返回首页，再按一次返回键退出');return false;}
+  if(activeTab!=='home'){setTab('home');fandianLastBack=Date.now();showToast('已返回首页，再按一次返回键退出');return false;}
+  if(Date.now()-fandianLastBack<2500){fandianLastBack=0;return true;}
+  fandianLastBack=Date.now();showToast('再按一次返回键退出');return false;
+};
