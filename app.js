@@ -470,6 +470,9 @@ const today = () => {
 const initialState = { profile: null, entries: {}, activities: {}, steps: {}, customFoods: [], weights: [], recentFoods: [] };
 let state = loadState();
 let activeTab = "home";
+const fandianTabHistory = [];
+window.fandianModalHistory = [];
+let fandianGoingBack = false;
 let activeCategory = "\u5168\u90E8";
 let searchText = "";
 let selectedDate = today();
@@ -797,6 +800,7 @@ function visibleFoods() {
   return ordered.filter((f) => (activeCategory === "\u5168\u90E8" || activeCategory === "\u6700\u8FD1" || f.cat === activeCategory) && (!searchText || f.name.toLowerCase().includes(searchText.toLowerCase())));
 }
 function setTab(tab) {
+  if (!fandianGoingBack && tab !== activeTab) fandianTabHistory.push(activeTab);
   activeTab = tab;
   window.scrollTo(0, 0);
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
@@ -1137,9 +1141,7 @@ document.getElementById("app").addEventListener("click", (e) => {
 function handleAction(action) {
   var _a;
   if (action === "diagnostics") {
-    activeTab = "diagnostics";
-    render();
-    window.scrollTo(0, 0);
+    setTab("diagnostics");
   }
   if (action === "diagnostics-start") startDiagnostic();
   if (action === "diagnostics-copy") copyDiagnostic();
@@ -1290,6 +1292,7 @@ function openCustomFoodModal() {
   });
 }
 function closeModal() {
+  window.fandianModalHistory.length = 0;
   document.getElementById("modalRoot").innerHTML = "";
 }
 function showToast(message) {
@@ -1357,24 +1360,21 @@ if (!((_b = window.FandianNativeBridge) == null ? void 0 : _b.isNative) && "serv
 }));
 let fandianLastBack = 0;
 window.fandianHandleBack = function() {
-  if (document.querySelector("#modalRoot .modal")) {
-    closeModal();
-    setTab("home");
-    fandianLastBack = Date.now();
-    showToast("\u5DF2\u8FD4\u56DE\u9996\u9875\uFF0C\u518D\u6309\u4E00\u6B21\u8FD4\u56DE\u952E\u9000\u51FA");
-    return false;
-  }
-  if (activeTab !== "home") {
-    setTab("home");
-    fandianLastBack = Date.now();
-    showToast("\u5DF2\u8FD4\u56DE\u9996\u9875\uFF0C\u518D\u6309\u4E00\u6B21\u8FD4\u56DE\u952E\u9000\u51FA");
-    return false;
-  }
-  if (Date.now() - fandianLastBack < 2500) {
+  const root = document.getElementById("modalRoot");
+  if (root.querySelector(".modal")) {
+    root.innerHTML = "";
+    const prior = window.fandianModalHistory.pop();
+    if (prior) root.appendChild(prior);
     fandianLastBack = 0;
-    return true;
+    return false;
   }
-  fandianLastBack = Date.now();
-  showToast("\u518D\u6309\u4E00\u6B21\u8FD4\u56DE\u952E\u9000\u51FA");
-  return false;
+  if (fandianTabHistory.length) {
+    fandianGoingBack = true;
+    try { setTab(fandianTabHistory.pop()); } finally { fandianGoingBack = false; }
+    fandianLastBack = 0;
+    return false;
+  }
+  if (activeTab !== "home") { fandianGoingBack = true; try { setTab("home"); } finally { fandianGoingBack = false; } return false; }
+  if (Date.now() - fandianLastBack < 2500) { fandianLastBack = 0; return true; }
+  fandianLastBack = Date.now(); showToast("再按一次返回键退出"); return false;
 };

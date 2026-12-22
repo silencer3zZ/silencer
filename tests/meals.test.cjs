@@ -23,10 +23,10 @@ test('vision labels map to food IDs',()=>{
   for(const label of labels) assert.ok(['none','unknown'].includes(label)||FOOD_SEED.some(f=>f.id===label),label);
   assert.equal(labels.length,new Set(labels).size);
 });
-test('use the catalog even when model supplies calories or bad data',()=>{
-  const rows=cloudCandidates('{"items":[{"id":"bigpotrice","grams":50,"k":1},{"id":"apple","grams":-5},{"id":"missing","name":"other"}]}');
-  assert.equal(mealEntry(rows[0].food,rows[0].grams,'午餐').k,58);
-  assert.equal(rows[1].grams,null);assert.equal(rows[2].food,undefined);
-  assert.equal(mealEntry(rows[1].food,rows[1].food.g*2,'早餐').quantity,2);
-  assert.throws(()=>cloudCandidates('oops'));
+test('online recognition preserves model names and requires missing values',()=>{
+ const rows=cloudCandidates(JSON.stringify({items:[{id:'rice',name:'德芙牛奶巧克力 43克装',amount:43,unit:'g',calories:230},{id:'apple',name:'品牌饮料 500毫升装',amount:500,unit:'ml',calories:null}]}));
+ assert.equal(rows[0].food.name,'德芙牛奶巧克力 43克装');
+ assert.equal(Math.round(mealEntry(rows[0].food,rows[0].grams,'午餐').k),230);
+ assert.equal(rows[1].food.name,'品牌饮料 500毫升装');assert.equal(rows[1].food.photoUnit,'毫升');assert.equal(rows[1].food.k,null);
+ assert.throws(()=>cloudCandidates('oops'));
 });
