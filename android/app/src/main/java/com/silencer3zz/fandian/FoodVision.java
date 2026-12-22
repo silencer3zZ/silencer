@@ -56,7 +56,7 @@ public class FoodVision extends Plugin {
         }
     }
 
-    private JSArray predict(String encoded)throws Exception{
+    private JSArray predict(String encoded, JSArray vectors, JSArray ranks)throws Exception{
         if(encoded.length()>350000)throw new IOException();
         byte[] bytes=Base64.decode(encoded,Base64.DEFAULT);
         Bitmap bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length);
@@ -76,16 +76,25 @@ public class FoodVision extends Plugin {
             double sum=0;
             for(float v:vision)sum+=v*v;
             if(!Double.isFinite(sum)||sum<1e-9)throw new IOException();
+            double norm=Math.sqrt(sum);
+            JSArray embedding=new JSArray();
+            for(float v:vision)embedding.put((int)Math.round(v/norm*10000));
+            vectors.put(embedding);
             Map<String,Double> scores=new HashMap<>();
             for(Map.Entry<String,float[]> label:labels.entrySet()){
                 double dot=0;
                 for(int i=0;i<512;i++)dot+=vision[i]*label.getValue()[i];
-                scores.put(label.getKey(),dot/Math.sqrt(sum));
+                scores.put(label.getKey(),dot/norm);
             }
             List<String> order=new ArrayList<>(scores.keySet());
             order.sort((a,b)->Double.compare(scores.get(b),scores.get(a)));
             JSArray suggestions=new JSArray();
-            for(int i=0;i<6;i++)suggestions.put(order.get(i));
+            JSArray rowScores=new JSArray();
+            for(int i=0;i<6;i++){
+                suggestions.put(order.get(i));
+                rowScores.put(scores.get(order.get(i)).doubleValue());
+            }
+            ranks.put(rowScores);
             return suggestions;
         }
     }
@@ -96,10 +105,12 @@ public class FoodVision extends Plugin {
         worker.execute(()->{
             try{
                 loadModel(ctx);
-                JSArray rows=new JSArray();
-                for(int i=0;i<images.length();i++)rows.put(predict(images.getString(i)));
+                JSArray rows=new JSArray(), vectors=new JSArray(), ranks=new JSArray();
+                for(int i=0;i<images.length();i++)rows.put(predict(images.getString(i),vectors,ranks));
                 JSObject value=new JSObject();
                 value.put("rows",rows);
+                value.put("vectors",vectors);
+                value.put("scores",ranks);
                 call.resolve(value);
             }catch(Exception|LinkageError e){call.reject("本机识别暂不可用，请手动选菜");}
         });

@@ -278,6 +278,25 @@ button { color: inherit; }
 .shot .erase {color:#95382b}
 .toast {white-space:normal;text-align:center}
 #sensorNotice:empty {display:none}
+.photo-actions button,.photo-actions label {touch-action:manipulation;min-height:48px;font-size:14px}
+.photo-actions svg {pointer-events:none}
+.photo-actions label {position:relative;display:flex;flex:1;align-items:center;justify-content:center;overflow:hidden}
+.photo-actions input[type=file] {position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.photo-screen {top:0;bottom:0;left:0;right:0;align-items:flex-end;backdrop-filter:none;z-index:40;padding:12px}
+.photo-screen .shot {animation:none;max-height:90vh;max-height:90dvh;min-width:0;overflow:auto}
+.photo-screen .modal-close {width:42px;height:42px;flex-shrink:0}
+.photo-screen .shot-image img {max-height:30vh;max-height:30dvh}
+.photo-choice {display:flex;gap:8px;font-size:14px;align-items:center;padding:12px 0}
+.photo-choice input,.shot .keep {width:18px;height:18px;accent-color:var(--green);flex-shrink:0}
+.photo-choice[hidden],.shot [hidden] {display:none}
+.shot .shot-status {color:var(--green);font-size:13px;min-height:22px}
+.photo-screen .gallery .note {grid-column:1/-1}
+.shot .memory {min-width:0}
+.shot .picks button,.shot .amounts button {min-height:38px}
+.shot .shot-items .dish {font-size:16px}
+.shot .commit {box-shadow:0 4px 0 4px var(--paper)}
+.shot .commit:disabled {opacity:1;background:#536d5e}
+.shot label.note {display:flex;gap:6px;align-items:center}
 
 .bottom-nav{left:0;right:0;margin:auto;transform:none;touch-action:manipulation;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .nav-item{min-height:50px;font-size:12px;align-content:center}.nav-item>*{pointer-events:none}.nav-item.active{background:var(--green-soft);border-radius:14px}.main-content{padding-bottom:calc(115px + env(safe-area-inset-bottom,0px))}

@@ -791,7 +791,7 @@ function bindView() {
   document.getElementById('activityMinutes')?.addEventListener('input',updateExercisePreview);
   document.getElementById('activityManualKcal')?.addEventListener('input',updateExercisePreview);
   document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-goal]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}));
-  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action)));
+  document.querySelectorAll('[data-action]:not([data-photo-tool])').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action)));
   if(document.getElementById('activityType')) updateExercisePreview();
 }
 function handleAction(action) {
@@ -800,8 +800,6 @@ function handleAction(action) {
   if(action==='add-exercise') addExerciseFromForm();
   if(action==='step-edit') editSteps();
   if(action==='check-web') checkWeb(true);
-  if(action==='photo') openPhotoMeal();
-  if(action==='gallery') gallery();
   if(action==='sync-steps') syncPhoneSteps();
   if(action==='add-calendar-reminder') addCalendarReminder();
   if(action==='edit-profile') openProfileModal();
@@ -912,6 +910,7 @@ importInput.addEventListener('change',async e=>{
   catch {showToast('无法读取这个备份文件');}
   importInput.value='';
 });
+bindPhotoTools(document.getElementById('app'));
 render();
 const bodyClearLink=new URLSearchParams(location.search).get('reset')==='body';
 if(bodyClearLink) {
