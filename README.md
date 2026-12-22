@@ -55,6 +55,8 @@ Android 原生项目已在 `android/`。用 Android Studio 打开它即可构建
 
 「记一餐」支持整图、四格和点选区域。安卓内置 [CLIP 的 ONNX 转换版](https://huggingface.co/Xenova/clip-vit-base-patch32) 以及由 scripts/foods-en.txt 生成的本机菜名向量。模型只做相似度排序，不负责称重。联网估量通过可选的[百炼视觉接口](https://help.aliyun.com/zh/model-studio/qwen-vl-compatible-with-openai)完成。照片和保存时的快照只在本机保留 365 天。费用、数据去向和删除见 privacy.html。
 
+四格结果可以逐格点「重选区域」，再点击照片中对应菜品的中心，其他菜品和份量会保留。保存时勾选「设为常吃餐」，会在本机保留该餐的图像特征、用户确认的菜名和克数 365 天，用于下次识别时提供候选与常吃份量。跨格找到的相似菜品只作为候选，需用户核对。实际分量和用油仍需人工调整。
+
 `native:sync` 会把网页文件复制到原生应用，并配置 Android 只读取步数、关闭后台健康数据任务；iOS 会添加健康和日历用途说明及 HealthKit entitlement。安装 iPhone 应用需要 macOS、Xcode 和 Apple 签名配置。原生插件实现基于 [Capacitor Health & Fitness](https://capacitorjs.com/docs/apis/health-fitness) 和 [Capacitor Calendar](https://github.com/ionic-team/capacitor-calendar)。
 
 完整数据处理方式见[隐私说明](privacy.html)。

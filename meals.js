@@ -377,20 +377,22 @@ function photoSuggestions(result,patterns,foods,previous){
   const tray=rows.length===4;
   const find=id=>foods.find(f=>f.id===id);
   const options=rows.map(ids=>[...new Set(ids.map(id=>photoFoodId(id,tray)))]);
-  const samples=patterns.filter(p=>p.items.length===rows.length&&p.pattern?.length===rows.length);
+  const samples=patterns.filter(p=>p.items?.length===p.pattern?.length);
   const suggestions=options.map((ids,i)=>{
-    const choices=ids.map(find).filter(Boolean);
     const ranks=scores[i]||[];
     const certain=find(ids[0])&&ranks[0]>=.26&&ranks[0]-ranks[1]>=.012;
-    const known=samples.map(p=>({source:p.id,item:p.items[i],similarity:photoSimilarity(vectors[i],p.pattern[i])}))
-      .filter(m=>m.similarity>=.89&&ids.slice(0,4).includes(m.item.foodId)&&find(m.item.foodId))
+    const similar=samples.flatMap(p=>p.items.map((item,slot)=>({source:p.id,slot,item,similarity:photoSimilarity(vectors[i],p.pattern[slot])})))
+      .filter(m=>m.similarity>=.95&&find(m.item.foodId))
       .sort((a,b)=>b.similarity-a.similarity);
+    const remembered=similar.find(m=>!tray||['大锅菜','主食'].includes(find(m.item.foodId).cat));
+    const choices=[...new Set([remembered?.item.foodId,...ids].filter(Boolean))].map(find).filter(Boolean);
+    const known=similar.filter(m=>ids.slice(0,4).includes(m.item.foodId));
     const best=known[0],conflict=best&&known.some(m=>best.similarity-m.similarity<.035&&
       (m.item.foodId!==best.item.foodId||m.item.grams!==best.item.grams));
     const match=best&&!conflict&&find(ids[0])?best:null;
     const food=match?find(match.item.foodId):certain&&!conflict?find(ids[0]):null;
     const grams=food?(match?.item.grams||previous.get(food.id)||food.g):null;
-    const source=match&&match.similarity>=.95&&ids[0]===food.id&&certain?match.source:null;
+    const source=match&&match.slot===i&&match.similarity>=.95&&ids[0]===food.id&&certain?match.source:null;
     return {choices,food,grams,source,reason:match?'常吃份量':food&&previous.has(food.id)?'上次份量':'参考份量'};
   });
   // Require the same confirmed photo for every compartment. Never combine partial matches automatically.
@@ -404,6 +406,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
   const hour=new Date().getHours(),suggested=hour<10?'早餐':hour<15?'午餐':hour<18?'加餐':'晚餐';
   const el=mealModal('确认这餐 · '+date,`
     <div class="shot-image"><img alt="本次餐食"><div class="pins"></div></div>
+    <p class="note region-hint" hidden>请点击照片中这道菜的中心，重新识别该格。点击其他按钮可继续调整。</p>
     ${vision?`<div class="meal-tools"><button class="text-button single">整图识别</button><button class="secondary-button tray">分格餐盘</button></div>
     <details class="online"><summary>可选 · 联网估量（可能收费）</summary>
       <p class="note">仅点下方按钮才会发送这张压缩照片、参照说明及内置菜名表到阿里云百炼（北京）。需自己的 API Key，会产生模型费用。密钥仅本次调用使用。请避开人脸、证件等信息。</p>
@@ -421,7 +424,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
   const $=sel=>el.querySelector(sel), box=$('.shot-items'),status=$('.shot-status'),commit=$('.commit');
   const foods=allFoods(),img=$('.shot-image img');
   img.src=canvas.toDataURL('image/jpeg',.8);
-  let seq=0, pending=false, saving=false, pattern=null, touched=false;
+  let seq=0, pending=false, saving=false, pattern=null, touched=false, targetRow=null;
   const keep=$('.keep'),learn=$('.learn');
   el.addEventListener('pointerdown',()=>{touched=true;},true);
   el.addEventListener('input',()=>{touched=true;},true);
@@ -441,7 +444,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
     }
     commit.disabled=!ok||saving||pending;
     const eligible=ok&&keep.checked&&pattern&&pattern.length===fields().length&&
-      fields().every((row,i)=>row.mealSlot===i&&row.candidateIds.includes(row.chosen.id));
+      fields().every((row,i)=>row.mealSlot===i);
     $('.remember').hidden=!eligible;
     if(!eligible)learn.checked=false;
     commit.textContent=saving?'正在保存…':ok?'确认记录 · '+fmt(energy)+' 千卡':'请核对食物和克数';
@@ -449,7 +452,7 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
   function addRow({food,grams,hint='',choices=[],label='手动选择',region='',slot=-1,reason=''}={}){
     const row=document.createElement('article');
     row.mealSlot=slot;row.candidateIds=choices.map(f=>f.id);
-    row.innerHTML=`<div class="meal-tools"><small></small><button aria-label="移除这道菜" class="remove">×</button></div>
+    row.innerHTML=`<div class="meal-tools"><small></small><span><button type="button" class="text-button repick">重选区域</button> <button aria-label="移除这道菜" class="remove">×</button></span></div>
       <div class="field"><input type="search" class="dish" placeholder="输入菜名搜索" autocomplete="off" aria-label="菜名"></div>
       <div class="picks"></div>
       <div class="meal-tools"><label><input class="grams" type="number" aria-label="可食克数" min="1" max="5000" step="any" inputmode="decimal"> 克</label><span class="unit"></span><output></output></div>
@@ -496,6 +499,9 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
       else{buttons(matches.slice(0,14));if(!matches.length)picks.textContent='未找到，换个关键词试试';recalc();}
     };
     weight.oninput=recalc;
+    const repick=row.querySelector('.repick');
+    repick.hidden=!vision||!region;
+    repick.onclick=()=>{targetRow=row;$('.region-hint').hidden=false;status.textContent='请点击照片中这道菜的中心';img.scrollIntoView({block:'center',behavior:'smooth'});};
     row.querySelector('.remove').onclick=()=>{row.remove();recalc();};
     select(food,grams);
     if(!food&&hint)dish.placeholder=hint+' · 请选食物';
@@ -510,9 +516,9 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
   function canReplace(){
     return !pending&&(!fields().some(x=>x.chosen)||confirm('重新识别会替换下方菜品和克数，继续吗？'));
   }
-  async function local(regions,append=false,initial=false){
+  async function local(regions,append=false,initial=false,replaceRow=null){
     if(pending || (!append&&!canReplace()))return;
-    if(append&&fields().length===1&&!fields()[0].chosen)append=false;
+    if(append&&!replaceRow&&fields().length===1&&!fields()[0].chosen)append=false;
     const id=++seq;
     busy(true);status.textContent='正在手机上识别…';
     const timer=setTimeout(()=>{
@@ -534,6 +540,16 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
       const patterns=recent.filter(p=>p.linked&&p.owner===owner&&p.pattern);
       const {suggestions,auto}=photoSuggestions(result,patterns,foods,lastGrams);
       const duplicate=recent.some(p=>p.date===date&&p.linked&&p.same);
+      if(replaceRow){
+        if(!replaceRow.isConnected)return;
+        const index=fields().indexOf(replaceRow);
+        const s=suggestions[0],tag='重新识别';
+        const replacement=addRow({...s,slot:replaceRow.mealSlot,region:tag,label:tag+' · 请选择食物'});
+        replaceRow.replaceWith(replacement);
+        if(pattern&&index>=0&&vectors?.[0]?.length===512)pattern[index]=vectors[0];else pattern=null;
+        status.textContent='已更新这道菜，请核对候选和份量。';
+        recalc();return;
+      }
       pattern=usable&&!append?vectors:null;
       learn.checked=false;
       if(!append)box.replaceChildren();
@@ -560,7 +576,8 @@ function reviewMeal(canvas,date,trayFirst=false,fromCamera=false){
       if(pending||saving)return;
       const r=img.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
       $('.pins').innerHTML=`<i style="left:${100*x}%;top:${100*y}%"></i>`;
-      local([[x,y,.42]],true);
+      const replace=targetRow;targetRow=null;$('.region-hint').hidden=true;
+      local([[x,y,.42]],true,false,replace);
     };
     $('.send').onclick=async()=>{
       const keyInput=$('.online input[type=password]'),key=keyInput.value.trim();
