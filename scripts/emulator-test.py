@@ -15,7 +15,7 @@ def find(label, wait=25):
     while time.time() < end:
         root = hierarchy()
         for node in root.iter('node'):
-            if label in (node.get('text', ''), node.get('content-desc', '')):
+            if label in node.get('text', '') or label in node.get('content-desc', ''):
                 return node
         time.sleep(1)
     print('Visible UI:', [(n.get('text'), n.get('content-desc'), n.get('class')) for n in root.iter('node')], flush=True)
