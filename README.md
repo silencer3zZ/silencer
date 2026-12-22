@@ -57,7 +57,7 @@ Android 原生项目已在 `android/`。用 Android Studio 打开它即可构建
 
 四格结果可以逐格点「重选区域」，再点击照片中对应菜品的中心，其他菜品和份量会保留。保存时勾选「设为常吃餐」，会在本机保留该餐的图像特征、用户确认的菜名和克数 365 天，用于下次识别时提供候选与常吃份量。跨格找到的相似菜品只作为候选，需用户核对。实际分量和用油仍需人工调整。
 
-若本机识别失败，可以直接搜索菜名手动记录，也可以先点「只保存照片到回顾」，以后从「照片回顾」继续记餐。照片单独保存在本机，不随云同步。联网识别支持豆包 Mini（火山方舟）和 Qwen-VL（百炼北京），需要所选服务商自己的 API Key，在明确点击发送后上传照片，可能产生费用。参见 [豆包接入步骤](doubao-setup.md)。
+若本机识别失败，可以直接搜索菜名手动记录，也可以先点「只保存照片到回顾」，以后从「照片回顾」继续记餐。照片单独保存在本机，不随云同步。联网识别支持豆包 2.1 Lite、2.0 Mini（火山方舟）和 Qwen-VL（百炼北京），需要所选服务商自己的 API Key，在明确点击发送后上传照片，可能产生费用。参见 [豆包接入步骤](doubao-setup.md)。
 
 `native:sync` 会把网页文件复制到原生应用，并配置 Android 只读取步数、关闭后台健康数据任务；iOS 会添加健康和日历用途说明及 HealthKit entitlement。安装 iPhone 应用需要 macOS、Xcode 和 Apple 签名配置。原生插件实现基于 [Capacitor Health & Fitness](https://capacitorjs.com/docs/apis/health-fitness) 和 [Capacitor Calendar](https://github.com/ionic-team/capacitor-calendar)。
 
