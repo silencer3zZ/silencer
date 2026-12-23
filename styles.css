@@ -530,3 +530,50 @@ button:disabled {cursor:default}
 .category-chip.active {background:#a65851;border-color:#a65851}
 .search-wrap input {border-color:#dce8d9}
 @media(max-width:390px) {.festive-food-heading::before,.festive-food-heading::after {right:112px}}
+
+/* 四个栏目的圣诞装饰 */
+#app[data-current-tab] > .page-heading {position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:16px;background:#ecf4e9;border:1px solid #dceadb;min-height:110px}
+#app[data-current-tab] > .page-heading > * {position:relative;z-index:1}
+#app[data-current-tab] > .page-heading::before {position:absolute;top:7px;right:18px;font-size:16px;letter-spacing:8px;pointer-events:none;opacity:.7}
+#app[data-current-tab] > .page-heading::after {position:absolute;bottom:4px;right:125px;font-size:28px;pointer-events:none;opacity:.8}
+#app[data-current-tab="home"] > .page-heading {background:#f6eae5;border-color:#efdcd3}
+#app[data-current-tab="home"] > .page-heading::before {content:"✦ ❄ ✦";color:#c98474}
+#app[data-current-tab="home"] > .page-heading::after {content:"🎄 🎁"}
+#app[data-current-tab="foods"] > .page-heading::before {content:"❄ ✦ ❄";color:#89ad94}
+#app[data-current-tab="foods"] > .page-heading::after {content:"🎁 🎄"}
+#app[data-current-tab="activity"] > .page-heading {background:#e6f1ec;border-color:#d2e8dd}
+#app[data-current-tab="activity"] > .page-heading::before {content:"❄ ✧ ❄";color:#8eafb1}
+#app[data-current-tab="activity"] > .page-heading::after {content:"⛄ 🛷"}
+#app[data-current-tab="profile"] > .page-heading {background:#f8eee9;border-color:#f1e2db}
+#app[data-current-tab="profile"] > .page-heading::before {content:"✦ ❄ ✦";color:#cb9481}
+#app[data-current-tab="profile"] > .page-heading::after {content:"🧦 🎁"}
+#app[data-current-tab="home"] .hero-card {background:#426e59}
+#app[data-current-tab="home"] .hero-card::after {display:block;content:"❄ ✦";top:auto;bottom:10px;right:10px;width:auto;height:auto;border:0;box-shadow:none;color:#dcebd1;font-size:14px}
+#app[data-current-tab="home"] .home-quick-primary {background:#ae5c53;color:white;border-color:#ae5c53}
+#app[data-current-tab="home"] .home-quick-primary .quick-icon {background:rgba(255,255,255,.2)}
+#app[data-current-tab="home"] .macro-card:nth-child(1) {background:#f7edeb}
+#app[data-current-tab="home"] .macro-card:nth-child(2) {background:#eef4e9}
+#app[data-current-tab="home"] .macro-card:nth-child(3) {background:#f8f2e6}
+#app[data-current-tab="activity"] .energy-stat:nth-child(1) {background:#f8eeea}
+#app[data-current-tab="activity"] .energy-stat:nth-child(2) {background:#eaf3e9}
+#app[data-current-tab="activity"] .energy-stat:nth-child(3) {background:#f5f1e6}
+#app[data-current-tab="activity"] .device-sync-card,
+#app[data-current-tab="activity"] .exercise-form-card,
+#app[data-current-tab="activity"] .calendar-sync-card,
+#app[data-current-tab="profile"] .cloud-card,
+#app[data-current-tab="profile"] .profile-banner {position:relative;overflow:hidden}
+#app[data-current-tab="activity"] .device-sync-card::after {content:"❄ ✦";position:absolute;right:14px;top:8px;color:#a5c5b3;pointer-events:none}
+#app[data-current-tab="activity"] .exercise-form-card::after {content:"⛄";position:absolute;right:16px;top:12px;font-size:19px;pointer-events:none}
+#app[data-current-tab="activity"] .calendar-sync-card::after {content:"🎄";position:absolute;right:16px;top:12px;font-size:19px;pointer-events:none}
+#app[data-current-tab="profile"] .profile-banner::after {content:"❄ 🎁";position:absolute;right:15px;top:12px;opacity:.65;pointer-events:none}
+#app[data-current-tab="profile"] .cloud-card::after {content:"✦ ❄";position:absolute;right:12px;top:9px;color:#d3a096;pointer-events:none}
+#app[data-current-tab="profile"] .setting-row:nth-child(2n) {background:#fff7f2}
+#app[data-current-tab="profile"] .setting-row:nth-child(2n+1) {background:#f0f6ed}
+#app[data-current-tab="foods"] .food-card:nth-child(4n+1) {border-left:4px solid #c17868}
+#app[data-current-tab="foods"] .food-card:nth-child(4n+2) {border-left:4px solid #89ad8c}
+#app[data-current-tab="foods"] .food-card:nth-child(4n+3) {border-left:4px solid #d6b576}
+#app[data-current-tab="foods"] .food-card:nth-child(4n) {border-left:4px solid #a6c6ba}
+#app[data-current-tab="foods"] .category-chip:nth-child(3n) {border-color:#e6cfc4}
+#app[data-current-tab="foods"] .category-chip:nth-child(3n+1) {border-color:#ccdcca}
+#app[data-current-tab="foods"] .category-chip.active {color:#fff}
+@media(max-width:390px) {#app[data-current-tab] > .page-heading {padding:14px 12px}#app[data-current-tab] > .page-heading::after {right:105px;font-size:23px}}

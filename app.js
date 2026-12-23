@@ -810,6 +810,7 @@ function render() {
   var _a;
   document.getElementById("avatarLetter").textContent = (((_a = state.profile) == null ? void 0 : _a.name) || "\u6211").slice(0, 1);
   const root = document.getElementById("app");
+  root.setAttribute("data-current-tab", activeTab);
   if (activeTab === "home") root.innerHTML = renderHome();
   if (activeTab === "foods") root.innerHTML = renderFoods();
   if (activeTab === "activity") root.innerHTML = renderActivity();
