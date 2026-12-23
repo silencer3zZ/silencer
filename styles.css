@@ -302,3 +302,178 @@ button { color: inherit; }
 
 .bottom-nav{left:0;right:0;margin:auto;transform:none;touch-action:manipulation;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .nav-item{min-height:50px;font-size:12px;align-content:center}.nav-item>*{pointer-events:none}.nav-item.active{background:var(--green-soft);border-radius:14px}.main-content{padding-bottom:calc(115px + env(safe-area-inset-bottom,0px))}
+
+/* 饭点：日常餐桌 */
+:root {
+  --ink:#20382e; --muted:#586c5f; --line:#dce5da; --paper:#f3f5ed;
+  --card:#fff; --green:#286247; --green-deep:#184832; --green-soft:#e2efdf;
+  --lime:#d6ed9d; --orange:#d98243; --shadow:0 4px 14px rgba(34,68,44,.045);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body {background:var(--paper); line-height:1.45}
+.app-shell {width:min(100%,960px)}
+.topbar {height:70px; padding:0 24px; border-bottom:1px solid var(--line)}
+.brand {font-size:23px; letter-spacing:0; gap:11px}
+.brand-mark {width:38px;height:38px;border-radius:13px;font-size:19px}
+.brand-dot {color:#70a34c}
+.icon-button {width:44px;height:44px;border-color:var(--line);font-size:16px}
+.main-content {padding:18px 24px calc(108px + env(safe-area-inset-bottom,0px))}
+.page-heading {margin:4px 0 19px; align-items:center}
+.page-heading h1 {font-size:clamp(25px,5.5vw,36px);letter-spacing:-.7px;line-height:1.2}
+.page-heading p {font-size:14px;margin:6px 0 0;color:var(--muted)}
+.eyebrow {font-size:12px;letter-spacing:.3px;text-transform:none;color:var(--green);font-weight:650;margin-bottom:4px}
+.date-chip {background:var(--green-soft);color:var(--green-deep);font-size:12px;padding:8px 12px}
+.card {border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.hero-card {background:#24583e;border:0;padding:23px;color:white;isolation:isolate}
+.hero-card::after {display:none}
+.hero-plate {position:absolute;z-index:-1;width:132px;height:132px;right:12px;top:5px;color:rgba(211,239,181,.20);pointer-events:none;transform:rotate(-14deg)}
+.hero-label,.hero-budget,.hero-foot,.hero-calories small {color:#d5e7d5}
+.hero-label {font-size:14px}
+.hero-calories {font-size:46px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.hero-calories small {font-size:14px}
+.hero-budget {font-size:12px}
+.hero-budget strong {font-size:16px}
+.calorie-track {height:9px;margin:21px 0 10px}
+.hero-foot {font-size:12px;gap:8px;flex-wrap:wrap}
+.energy-inline {font-size:12px;margin:10px 2px}
+.macro-grid,.stats-grid,.energy-grid {gap:9px}
+.macro-card,.stat-card,.energy-stat {border:1px solid var(--line);border-radius:15px;box-shadow:none}
+.macro-card {padding:13px 10px}
+.macro-head,.stat-card span,.energy-stat span {font-size:12px;color:var(--muted)}
+.macro-value,.stat-card strong,.energy-stat strong {font-size:17px;font-variant-numeric:tabular-nums}
+.macro-value small,.stat-card small,.energy-stat small {font-size:11px}
+.macro-track {height:5px}
+.section-heading {margin:24px 1px 12px}
+.section-heading h2,.device-sync-top h2,.cloud-heading h2 {font-size:19px;letter-spacing:0}
+.text-button {font-size:14px;min-height:42px;padding:6px 2px}
+.empty-card {padding:28px 16px;background:#fbfcf8}
+.empty-ill {background:var(--green-soft);border-radius:50%}
+.empty-card strong,.meal-copy strong,.food-copy strong,.entry-info strong {font-size:15px}
+.empty-card p,.meal-copy small,.food-copy small,.entry-info small {font-size:12px;color:var(--muted)}
+.meal-group-title {font-size:14px;color:var(--green)}
+.meal-entry,.exercise-entry {gap:10px}
+.entry-kcal,.meal-cal {font-size:14px;color:var(--green-deep)}
+.delete-entry {min-width:42px;min-height:42px;color:var(--muted)}
+.primary-button,.secondary-button {min-height:44px;font-size:14px;border-radius:13px;padding:10px 15px}
+.primary-button {background:var(--green)}
+.secondary-button {border-color:var(--line);color:var(--green-deep)}
+.search-wrap input {height:48px;font-size:16px;border-color:var(--line);box-shadow:none}
+.search-icon {top:13px;color:var(--green)}
+.category-row,.history-row {margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+.category-chip {font-size:13px;min-height:40px;padding:8px 14px;background:white;color:var(--muted);border-color:var(--line)}
+.category-chip.active {background:var(--green);color:white}
+.food-card {border:1px solid var(--line);box-shadow:none;padding:12px;gap:12px}
+.food-emoji,.meal-emoji {width:46px;height:46px;border-radius:14px;background:#edf3e5}
+.food-energy span {font-size:14px;color:var(--green-deep)}
+.food-energy small,.meal-cal small {font-size:11px}
+.add-food {width:42px;height:42px;background:var(--green-soft);font-size:23px}
+.day-button {min-height:54px;min-width:46px;border-color:var(--line);padding:7px}
+.day-button span,.day-button strong {font-size:12px}
+.history-picker-head strong,.history-picker-head span,.history-picker-head input {font-size:13px}
+.history-picker-head input {min-height:42px}
+.field label,.segment,.setting-row span:first-child,.cloud-description,.recommendation {font-size:13px}
+.field input,.field select {height:46px;font-size:16px;border-color:var(--line)}
+.note,.cloud-note,.energy-target {font-size:12px;line-height:1.6}
+.setting-row {min-height:48px;border:1px solid var(--line)}
+.modal {border:1px solid var(--line);background:var(--paper)}
+.modal-head h2,.food-modal-title h2 {font-size:21px}
+.modal-close {width:42px;height:42px}
+.nutrition-preview small {font-size:11px}
+.nutrition-preview strong {font-size:14px}
+.bottom-nav {width:min(100%,960px);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);backdrop-filter:none}
+.nav-item {min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--muted)}
+.nav-svg {width:23px;height:23px;pointer-events:none}
+.nav-item.active {background:var(--green-soft);color:var(--green-deep);border-radius:15px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible {outline:2px solid #377e56;outline-offset:2px}
+button:disabled {cursor:default}
+@media (min-width:760px) {
+  .main-content {padding-left:32px;padding-right:32px}
+  .topbar {padding-left:32px;padding-right:32px}
+  .dashboard-layout {grid-template-columns:minmax(0,1fr) 235px;gap:20px}
+  .dashboard-side {padding:16px;background:#e9f0e4;border:1px solid var(--line);border-radius:20px}
+  .dashboard-side .stats-grid {grid-template-columns:1fr;gap:8px}
+  .bottom-nav {width:480px;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0}
+  .food-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:390px) {
+  .main-content {padding-left:14px;padding-right:14px}
+  .hero-card {padding:17px}
+  .hero-calories {font-size:38px}
+  .hero-plate {width:100px;height:100px}
+  .macro-value {font-size:15px}
+  .macro-value small {font-size:10px}
+  .page-heading {gap:7px}
+  .date-chip {font-size:11px;padding:7px}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+
+/* Keep long food names within the viewport on narrow phones. */
+.food-list {grid-template-columns:minmax(0,1fr)}
+.food-card {min-width:0}
+.food-copy {flex:1 1 0%;min-width:0}
+.food-energy,.add-food {flex:0 0 auto}
+.search-icon {pointer-events:none}
+@media (min-width:760px) {
+  .food-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:599px) {
+  .history-row {gap:5px;overflow:visible}
+  .history-row .day-button {flex:1 1 0%;min-width:0;padding:7px 2px}
+}
+.hero-plate {color:rgba(211,239,181,.11)}
+
+/* 首页常用操作 */
+.home-quick {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.home-quick button {min-width:0;min-height:68px;display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer}
+.home-quick-primary {border:1px solid #286247;background:#286247;color:#fff}
+.home-quick-secondary {border:1px solid var(--line);background:#fff;color:var(--green-deep)}
+.home-quick .quick-icon {width:36px;height:36px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:23px;line-height:1}
+.home-quick-secondary .quick-icon {background:var(--green-soft)}
+.home-quick strong,.home-quick small {display:block}
+.home-quick strong {font-size:15px}
+.home-quick small {font-size:11px;margin-top:2px;opacity:.84}
+.dashboard-main > .history-picker {margin:16px 0}
+.dashboard-main > .history-picker .history-picker-note {margin-bottom:0}
+@media (max-width:390px) {.home-quick button {padding:9px;gap:7px}.home-quick small {font-size:10px}}
+
+/* 饭点日常：柔和的绿、粉与手账留白 */
+:root {
+  --ink:#34443b; --muted:#68776d; --line:#e7e9e2; --paper:#f8f9f5;
+  --card:#fff; --green:#4f7963; --green-deep:#355b47; --green-soft:#e7f0e6;
+  --lime:#d8e9c2; --shadow:0 8px 24px rgba(64,84,65,.045);
+}
+.topbar {border:0;height:76px}
+.brand {font-size:22px;letter-spacing:.5px}
+.brand-mark {background:#739982;border-radius:14px}
+.brand-dot {color:#df9d9a}
+.icon-button {background:#f1e8e5;color:#765f59;border:0}
+.page-heading h1 {font-weight:750;letter-spacing:.2px}
+.page-heading p {color:#78877c}
+.hero-card {background:#668a72;border-radius:25px;box-shadow:0 12px 26px rgba(66,104,79,.13)}
+.hero-plate {color:rgba(255,255,255,.17)}
+.calorie-fill {background:#e4edca}
+.home-quick button {border-radius:19px;min-height:76px}
+.home-quick-primary {background:#f1dfda;border-color:#f1dfda;color:#704f49}
+.home-quick-primary .quick-icon {background:#fff8f5}
+.home-quick-secondary {background:#e8efe2;border-color:#e8efe2}
+.home-quick-secondary .quick-icon {background:#f9fcf6}
+.card,.food-card,.macro-card,.stat-card,.energy-stat {border-color:#edf0e9}
+.macro-card {background:#fff;border-radius:18px;padding:15px 12px}
+.macro-dot {background:#82aa8e}
+.macro-card:nth-child(2) .macro-dot {background:#dfa9a1}
+.macro-card:nth-child(3) .macro-dot {background:#c0b5d0}
+.history-picker-head {margin-bottom:11px}
+.day-button {border-color:#edf0ea;background:#fff;border-radius:16px}
+.day-button.active {background:#668a72;border-color:#668a72}
+.date-chip {background:#f2e8e4;color:#80615c}
+.food-card {border-radius:18px;padding:13px;background:#fff}
+.food-emoji,.meal-emoji {background:#f2f5ed}
+.category-chip.active {background:#668a72;border-color:#668a72}
+.bottom-nav {background:rgba(255,255,255,.97);border-color:#e9ede7}
+.nav-item.active {background:#edf3eb;color:#426c52}
+.primary-button {background:#4f7963}
+@media (max-width:390px) {.macro-card {padding:13px 8px}}
