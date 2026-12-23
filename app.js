@@ -806,6 +806,29 @@ function setTab(tab) {
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   render();
 }
+// Christmas postcard scenes share the inline artwork in index.html.
+function winterScene(tab, wide = false) {
+  const snow = Array.from({length: 22}, (_, i) =>
+    `<circle cx="${(i*47+8)%168}" cy="${(i*73+14)%121}" r="${i%3+1}" fill="#fff" opacity=".72"/>`).join("");
+  return `<svg class="winter-scene${wide ? " wide-snow" : ""}" aria-hidden="true" focusable="false" viewBox="0 0 170 144">
+    <g class="winter-flakes">${snow}</g>
+    <path fill="#f6fffc" d="${wide ? "M-250 138Q-180 122-110 132T20 128Q60 109 95 120Q136 92 170 99T420 127V150H-250" : "M0 144Q52 111 95 120Q136 92 170 99V144Z"}"/>
+    <use class="winter-character" href="#noel-${tab}"/>
+    <path fill="#d8ebe8" d="${wide ? "M-250 143Q-160 116-70 136T24 137Q56 122 98 134Q136 141 170 125T420 140V150H-250Z" : "M0 144Q48 118 98 134Q136 141 170 125V144Z"}"/>
+    <g class="winter-glow"><use href="#noel-star" transform="translate(17 36) scale(.65)"/><use href="#noel-star" transform="translate(147 16) scale(.48)"/></g>
+  </svg>`;
+}
+function winterDecorate(root, tab) {
+  if (!["home","foods","profile","activity"].includes(tab)) return;
+  const heading = root.querySelector(".page-heading");
+  if (heading) {
+    heading.classList.add("winter-banner");
+    heading.insertAdjacentHTML("beforeend", winterScene(tab));
+  }
+  const intro = root.querySelector(".intro-art");
+  if (intro) intro.innerHTML = winterScene("profile", true);
+}
+
 function render() {
   var _a;
   document.getElementById("avatarLetter").textContent = (((_a = state.profile) == null ? void 0 : _a.name) || "\u6211").slice(0, 1);
@@ -816,6 +839,7 @@ function render() {
   if (activeTab === "activity") root.innerHTML = renderActivity();
   if (activeTab === "profile") root.innerHTML = renderProfile();
   if (activeTab === "diagnostics") root.innerHTML = renderDiagnostics();
+  winterDecorate(root, activeTab);
   bindView();
   showUpdateState();
   if (activeTab === "home") showPhotoStrip();

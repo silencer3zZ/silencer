@@ -478,102 +478,94 @@ button:disabled {cursor:default}
 .primary-button {background:#4f7963}
 @media (max-width:390px) {.macro-card {padding:13px 8px}}
 
-/* 圣诞装饰 */
-.topbar::after {content:"✦  ❄  ✦";position:absolute;right:78px;top:26px;color:#c78d82;font-size:11px;letter-spacing:4px;pointer-events:none}
-.page-heading h1::after {content:" ✧";font-size:16px;color:#c6857b;vertical-align:top}
-.section-heading h2::before {content:"✦";color:#c89480;font-size:10px;margin-right:7px}
-.christmas-overlay {position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(28,49,36,.60)}
-.christmas-card {position:relative;overflow:hidden;width:100%;max-width:360px;padding:32px 24px 24px;border-radius:26px;text-align:center;background:#f9f8f1;color:#315942;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.christmas-snow {position:absolute;top:14px;left:0;width:100%;color:#a6c5b1;letter-spacing:14px;font-size:20px;animation:christmasDrift 3s ease-out both;pointer-events:none}
-.christmas-snow span {color:#d89a8b}
-.christmas-tree {font-size:76px;line-height:1.3;animation:christmasTree 3s ease-out both}
-.christmas-kicker {margin:10px 0 4px;font-size:10px;letter-spacing:2px;color:#ae756b;font-weight:700}
-.christmas-card h2 {font-size:30px;margin:0;color:#315942}
-.christmas-message {font-size:14px;line-height:1.7;color:#63766a;margin:10px 0 22px}
-.christmas-confirm {width:100%;height:46px;border:0;border-radius:13px;background:#4f7963;color:#fff;font-weight:700;font-size:14px}
+:root {
+  --hat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2032%22%3E%3Cpath%20fill%3D%22%23d42e41%22%20d%3D%22M3%2021Q6%202%2020%205L30%2014%2021%2011%2025%2018Z%22%2F%3E%3Cpath%20d%3D%22M4%2022%2025%2018%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2214%22%20r%3D%224%22%20fill%3D%22%23fffdf4%22%20stroke%3D%22%23ecdcc3%22%2F%3E%3C%2Fsvg%3E");
+  --bow:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2032%22%3E%3Cpath%20fill%3D%22%23bf1e39%22%20d%3D%22M15%2014%205%2029l7-2%203%204%203-16%204%2016%203-5%207%201-11-14Z%22%2F%3E%3Cpath%20fill%3D%22%23ef4450%22%20d%3D%22M17%2012Q-2-7%202%2014q0%2010%2015%201%2017%2010%2015-4-2-14-15%201%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2213%22%20r%3D%224%22%20fill%3D%22%23ffd373%22%2F%3E%3C%2Fsvg%3E");
+  --sprig:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2032%22%3E%3Cpath%20fill%3D%22%2356a77a%22%20d%3D%22M18%2023Q2%2022%205%2016L0%208l10%201q7-4%208%2014%22%2F%3E%3Cpath%20fill%3D%22%231b805b%22%20d%3D%22M19%2023Q11%2010%2018%207l4-7%204%208q6%202-7%2015%22%2F%3E%3Cpath%20d%3D%22M18%2022%206%2012m13%2012%203-17%22%20stroke%3D%22%2397c488%22%20fill%3D%22none%22%2F%3E%3Cg%20fill%3D%22%23e73544%22%20stroke%3D%22%23fff3de%22%20stroke-width%3D%22.8%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2224%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2225%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2218%22%20r%3D%225%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --orb:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2032%22%3E%3Cpath%20d%3D%22M17%200v14%22%20stroke%3D%22%23ffdb85%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2221%22%20r%3D%2210%22%20fill%3D%22%23ffcc61%22%2F%3E%3Cpath%20d%3D%22M8%2019l4%204%205-5%204%205%205-4%22%20stroke%3D%22%23fff%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E");
+}
+/* Christmas postcards */
+:root {--paper:#fbf7ed;--green:#135746;--green-deep:#104739;--green-soft:#e0efe4;--ink:#173d34;--berry:#b1263a;--muted:#52685f;--gold:#f9c95e}
+body,.app-shell {background-color:var(--paper)}
+.topbar {height:82px;padding-top:13px}
+.brand-mark {background:var(--berry);box-shadow:inset 0 -4px #891928}
+.brand-mark::after {display:none}
+.brand-dot {color:var(--berry)}
+.icon-button {color:#fff;background:var(--green);box-shadow:0 0 0 3px #fff,0 0 0 5px #ca3b44}
+.holiday-lights {height:26px;overflow:visible}
+.wide-snow {overflow:visible}
+.winter-scene {display:block;width:100%;height:100%;pointer-events:none}
+.winter-banner {--sky:#084b40;position:relative;display:block;isolation:isolate;overflow:hidden;color:white;background-color:var(--sky);border-radius:22px;padding:18px 43% 17px 18px;min-height:144px;margin:0 0 15px}
+[data-current-tab="foods"] .winter-banner {--sky:#982239}
+[data-current-tab="profile"] .winter-banner {--sky:#663149}
+[data-current-tab="activity"] .winter-banner {--sky:#185373}
+.winter-banner::before,.christmas-picture::before {content:"";position:absolute;top:0;left:0;bottom:0;right:0;pointer-events:none;background-image:radial-gradient(circle at 10px 8px,#ffffff60 1px,transparent 1.6px),radial-gradient(circle at 24px 28px,#ffd87a70 1.3px,transparent 2px);background-size:48px 35px,72px 59px}
+.winter-banner .winter-scene {position:absolute;right:0;bottom:0;width:43%;height:auto;max-width:230px}
+.winter-banner .eyebrow,.winter-banner p {color:#fff3d7;font-size:12px}
+.winter-banner h1 {font-size:24px;line-height:1.22}
+.winter-banner>div:first-child {overflow-wrap:anywhere}
+.winter-banner .date-chip,.winter-banner .secondary-button {display:inline-block;background:#fff6de;color:#762437;margin-top:9px;border:0}
+.winter-banner .secondary-button {min-height:42px;padding:7px 15px;border-radius:20px}
+.winter-banner .date-chip {padding:5px 11px}
+.winter-banner .eyebrow {color:#ffdb87}
+.winter-banner .eyebrow::before {content:"✦ ";color:var(--gold)}
+.winter-banner h1,.winter-banner p,.winter-banner .eyebrow {position:relative}
+.winter-banner .date-chip,.winter-banner button {position:relative;z-index:1}
+.winter-flakes {animation:flurry 5s ease-in-out infinite alternate}
+.winter-glow {animation:goldlight 2s ease-in-out infinite alternate}
+@keyframes flurry {from{transform:translate(-4px,-9px)}to{transform:translate(5px,10px)}}
+@keyframes goldlight {to{opacity:.4}}
+.main-content {padding-top:6px}
+.setup-card .intro-art,.christmas-picture {background:#0b4c40;position:relative;overflow:hidden}
+.setup-card .intro-art::before,.setup-card .intro-art::after,.hero-plate,.hero-card::after {display:none}
+.setup-card .intro-art .winter-scene {width:154px;height:130px}
+.hero-card,.profile-banner {background:#105746;color:#fff;border:0}
+.hero-card,.profile-banner,.exercise-form-card,.cloud-card,.meal-group,.calendar-sync-card,.device-sync-card,.setup-card {overflow:hidden;position:relative}
+.hero-card::before,.profile-banner::before,.exercise-form-card::before,.cloud-card::before,.meal-group::before,.calendar-sync-card::before,.device-sync-card::before,.bottom-nav::before,.setup-card::before {content:"";position:absolute;top:0;left:0;right:0;height:5px;z-index:2;background:repeating-linear-gradient(-50deg,#cb3346 0 9px,#fff8e4 9px 15px,#208265 15px 24px,#fff8e4 24px 30px);pointer-events:none}
+.hero-label,.hero-foot,.hero-budget,.hero-calories small {color:#fff3db}
+.calorie-fill {background:var(--gold)}
+.home-quick-primary,.photo-actions .primary-button,.category-chip.active,.day-button.active,.primary-button {background:var(--berry);border-color:var(--berry);color:white}
+.home-quick-primary .quick-icon {background:#ffffff23}
+.home-quick-secondary,.photo-actions .secondary-button {background:#105746;color:#fff;border-color:#105746}
+.home-quick-secondary .quick-icon {background:#ffffff23}
+.photo-actions button,.home-quick button {position:relative;overflow:hidden}
+.photo-actions button::after,.home-quick button::after {content:"";position:absolute;right:0;bottom:0;width:29px;height:35px;background:var(--sprig) no-repeat center/contain;pointer-events:none}
+.photo-actions button:first-child::before,.photo-actions button:last-child::before {content:"";position:absolute;top:0;left:5px;width:20px;height:24px;background:var(--orb) no-repeat center/contain;pointer-events:none}
+.food-card {position:relative;border:1px solid #e6ddca;padding-left:12px;box-shadow:none}
+.food-card:nth-child(odd) {background:#fffdf9}
+.food-card:nth-child(even) {background:#f0f7ee}
+.food-card .food-emoji {position:relative;overflow:visible;background:#f7e7d3}
+.food-emoji .food-art {border-radius:12px}
+.food-card .food-emoji::after {content:"";position:absolute;left:-8px;top:-12px;width:30px;height:27px;background:var(--hat) no-repeat center/contain;pointer-events:none}
+.food-card:nth-child(3n+2) .food-emoji::after {background-image:var(--sprig);transform:rotate(75deg);top:-7px}
+.food-card:nth-child(3n) .food-emoji::after {background-image:var(--bow);top:-8px}
+.food-card:nth-child(odd) .add-food {background:#f9e4df;color:var(--berry)}
+.food-card:nth-child(even) .add-food {background:#d5e9db;color:var(--green)}
+.section-heading h2::before,.device-sync-top h2::before,.setup-card h2::before {content:"";display:inline-block;vertical-align:middle;width:26px;height:25px;margin-right:5px;background:var(--sprig) center/contain no-repeat;transform:rotate(30deg)}
+.macro-card,.energy-stat,.stat-card {background:#fff;border-top:4px solid #d33c48}
+.macro-card:nth-child(2),.energy-stat:nth-child(2),.stat-card:nth-child(2) {border-color:#dceade;border-top:4px solid #16705a;background:#eef6ee}
+.macro-card:nth-child(3),.energy-stat:nth-child(3),.stat-card:nth-child(3) {border-top:4px solid #e9ad32;background:#fff5db}
+.macro-card:first-child .macro-fill,.macro-card:first-child .macro-dot {background:#d33c48}
+.macro-card:nth-child(2) .macro-fill,.macro-card:nth-child(2) .macro-dot {background:#16705a}
+.macro-card:nth-child(3) .macro-fill,.macro-card:nth-child(3) .macro-dot {background:#e9ad32}
+.setting-row {border-radius:13px}
+.setting-row span:first-child::before {content:"";display:inline-block;width:22px;height:24px;background:var(--bow) center/contain no-repeat;vertical-align:middle;margin-right:8px}
+.setting-row:nth-child(even) span:first-child::before {background-image:var(--sprig)}
+.bottom-nav {background:#fffdf7;overflow:hidden;border:0;padding-top:11px}
+.nav-item.active {background:#fce4df;color:var(--berry)}
+.nav-item {color:#295748}
+.christmas-overlay {position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,32,29,.74)}
+.christmas-card {overflow:auto;width:100%;max-width:357px;max-height:100%;border-radius:27px;text-align:center;background:#fff8e8;color:#124b40;box-shadow:0 16px 50px #062f2e65}
+.christmas-picture {height:218px;height:clamp(130px,31vh,230px);background:linear-gradient(#073436,#0b5d53)}
+.christmas-picture .winter-scene {position:relative;transform-origin:50% 100%;animation:arrive 1.2s ease-out both}
+.christmas-picture::after,.setup-card .intro-art::after {content:"";display:block;position:absolute;inset:auto 0 0;top:auto;left:0;right:0;bottom:0;width:100%;height:6%;background:#d8ebe8;border-radius:70% 50% 0 0;transform:none}
+.christmas-card h2 {font-size:34px;letter-spacing:4px;margin:19px 0 0;animation:arrive .7s .9s both}
+.christmas-message {font-size:14px;margin:9px 22px 20px;animation:arrive .7s 1.6s both}
+.christmas-confirm {width:calc(100% - 48px);margin:0 24px 24px;min-height:46px;border:0;background:var(--berry);color:white;font-weight:700;border-radius:24px;cursor:pointer}
 .christmas-confirm:disabled {visibility:hidden}
-@keyframes christmasTree {0%{transform:translateY(24px) scale(.7);opacity:0} 45%{transform:translateY(-5px) scale(1.06);opacity:1} 100%{transform:translateY(0) scale(1);opacity:1}}
-@keyframes christmasDrift {0%{transform:translateY(-25px);opacity:0} 40%{opacity:1} 100%{transform:translateY(10px);opacity:.8}}
-@media (prefers-reduced-motion:reduce) {.christmas-snow,.christmas-tree {animation:none}}
-
-/* 食物页面的圣诞细节 */
-.festive-food-heading {position:relative;overflow:hidden;isolation:isolate;border-radius:20px;background:#eef4eb;padding:16px 15px;margin-bottom:16px}
-.festive-food-heading::before {content:"❄  ✦";position:absolute;right:128px;top:8px;color:#b4cbb8;font-size:16px;letter-spacing:7px;pointer-events:none;z-index:-1}
-.festive-food-heading::after {content:"🎄";position:absolute;right:134px;bottom:1px;font-size:30px;opacity:.45;pointer-events:none;z-index:-1}
-.photo-actions button {position:relative;overflow:hidden}
-.photo-actions button::after {content:"✦";position:absolute;right:12px;top:5px;color:#edd6ad;font-size:12px;pointer-events:none}
-.photo-actions button:nth-child(2)::after {content:"❄";color:#b97f75}
-.food-card {position:relative;overflow:hidden}
-.food-card::before {content:"✦";position:absolute;top:5px;right:10px;color:#dcb6a5;font-size:9px;pointer-events:none}
-.food-card:nth-child(3n+2)::before {content:"❄";color:#a9c4ac}
-.food-card:nth-child(3n)::before {content:"✧";color:#d4b578}
-.food-emoji {background:#f3f5ec}
-.add-food {position:relative;z-index:1}
-@media(max-width:390px) {.festive-food-heading {padding:14px 12px}.festive-food-heading::before,.festive-food-heading::after {right:112px}}
-
-/* 圣诞食物页面 */
-.festive-food-heading {background:#e8f1e5;border:1px solid #dbe9d8;min-height:112px}
-.festive-food-heading::before {content:"❄ ✦ ❄";top:11px;right:126px;color:#98ba9e;font-size:17px}
-.festive-food-heading::after {content:"🎁 🎄";right:125px;bottom:5px;font-size:28px;opacity:.88}
-.photo-actions button:first-child {background:#a65851;border-color:#a65851}
-.photo-actions button:nth-child(2) {background:#fff5ef;border-color:#efdcd3;color:#8c534a}
-.photo-actions button::before {content:"❄";position:absolute;left:11px;top:5px;color:#f4ded7;font-size:12px;pointer-events:none}
-.photo-actions button:nth-child(2)::before {content:"✦";color:#c99674}
-.food-card {border:1px solid #e4eee2;background:#fff;box-shadow:0 4px 12px rgba(74,103,75,.05)}
-.food-card:nth-child(3n+1) {background:#fffaf6;border-color:#f2e7df}
-.food-card:nth-child(3n+2) {background:#f8fcf6}
-.food-card::before {content:"🎄 ✦";top:3px;right:10px;font-size:11px;opacity:.8}
-.food-card:nth-child(3n+2)::before {content:"❄ ✦";font-size:13px}
-.food-card:nth-child(3n)::before {content:"🎁";font-size:11px}
-.food-emoji {background:#eff4e8}
-.food-card:nth-child(3n+1) .food-emoji {background:#f8eee8}
-.category-chip.active {background:#a65851;border-color:#a65851}
-.search-wrap input {border-color:#dce8d9}
-@media(max-width:390px) {.festive-food-heading::before,.festive-food-heading::after {right:112px}}
-
-/* 四个栏目的圣诞装饰 */
-#app[data-current-tab] > .page-heading {position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:16px;background:#ecf4e9;border:1px solid #dceadb;min-height:110px}
-#app[data-current-tab] > .page-heading > * {position:relative;z-index:1}
-#app[data-current-tab] > .page-heading::before {position:absolute;top:7px;right:18px;font-size:16px;letter-spacing:8px;pointer-events:none;opacity:.7}
-#app[data-current-tab] > .page-heading::after {position:absolute;bottom:4px;right:125px;font-size:28px;pointer-events:none;opacity:.8}
-#app[data-current-tab="home"] > .page-heading {background:#f6eae5;border-color:#efdcd3}
-#app[data-current-tab="home"] > .page-heading::before {content:"✦ ❄ ✦";color:#c98474}
-#app[data-current-tab="home"] > .page-heading::after {content:"🎄 🎁"}
-#app[data-current-tab="foods"] > .page-heading::before {content:"❄ ✦ ❄";color:#89ad94}
-#app[data-current-tab="foods"] > .page-heading::after {content:"🎁 🎄"}
-#app[data-current-tab="activity"] > .page-heading {background:#e6f1ec;border-color:#d2e8dd}
-#app[data-current-tab="activity"] > .page-heading::before {content:"❄ ✧ ❄";color:#8eafb1}
-#app[data-current-tab="activity"] > .page-heading::after {content:"⛄ 🛷"}
-#app[data-current-tab="profile"] > .page-heading {background:#f8eee9;border-color:#f1e2db}
-#app[data-current-tab="profile"] > .page-heading::before {content:"✦ ❄ ✦";color:#cb9481}
-#app[data-current-tab="profile"] > .page-heading::after {content:"🧦 🎁"}
-#app[data-current-tab="home"] .hero-card {background:#426e59}
-#app[data-current-tab="home"] .hero-card::after {display:block;content:"❄ ✦";top:auto;bottom:10px;right:10px;width:auto;height:auto;border:0;box-shadow:none;color:#dcebd1;font-size:14px}
-#app[data-current-tab="home"] .home-quick-primary {background:#ae5c53;color:white;border-color:#ae5c53}
-#app[data-current-tab="home"] .home-quick-primary .quick-icon {background:rgba(255,255,255,.2)}
-#app[data-current-tab="home"] .macro-card:nth-child(1) {background:#f7edeb}
-#app[data-current-tab="home"] .macro-card:nth-child(2) {background:#eef4e9}
-#app[data-current-tab="home"] .macro-card:nth-child(3) {background:#f8f2e6}
-#app[data-current-tab="activity"] .energy-stat:nth-child(1) {background:#f8eeea}
-#app[data-current-tab="activity"] .energy-stat:nth-child(2) {background:#eaf3e9}
-#app[data-current-tab="activity"] .energy-stat:nth-child(3) {background:#f5f1e6}
-#app[data-current-tab="activity"] .device-sync-card,
-#app[data-current-tab="activity"] .exercise-form-card,
-#app[data-current-tab="activity"] .calendar-sync-card,
-#app[data-current-tab="profile"] .cloud-card,
-#app[data-current-tab="profile"] .profile-banner {position:relative;overflow:hidden}
-#app[data-current-tab="activity"] .device-sync-card::after {content:"❄ ✦";position:absolute;right:14px;top:8px;color:#a5c5b3;pointer-events:none}
-#app[data-current-tab="activity"] .exercise-form-card::after {content:"⛄";position:absolute;right:16px;top:12px;font-size:19px;pointer-events:none}
-#app[data-current-tab="activity"] .calendar-sync-card::after {content:"🎄";position:absolute;right:16px;top:12px;font-size:19px;pointer-events:none}
-#app[data-current-tab="profile"] .profile-banner::after {content:"❄ 🎁";position:absolute;right:15px;top:12px;opacity:.65;pointer-events:none}
-#app[data-current-tab="profile"] .cloud-card::after {content:"✦ ❄";position:absolute;right:12px;top:9px;color:#d3a096;pointer-events:none}
-#app[data-current-tab="profile"] .setting-row:nth-child(2n) {background:#fff7f2}
-#app[data-current-tab="profile"] .setting-row:nth-child(2n+1) {background:#f0f6ed}
-#app[data-current-tab="foods"] .food-card:nth-child(4n+1) {border-left:4px solid #c17868}
-#app[data-current-tab="foods"] .food-card:nth-child(4n+2) {border-left:4px solid #89ad8c}
-#app[data-current-tab="foods"] .food-card:nth-child(4n+3) {border-left:4px solid #d6b576}
-#app[data-current-tab="foods"] .food-card:nth-child(4n) {border-left:4px solid #a6c6ba}
-#app[data-current-tab="foods"] .category-chip:nth-child(3n) {border-color:#e6cfc4}
-#app[data-current-tab="foods"] .category-chip:nth-child(3n+1) {border-color:#ccdcca}
-#app[data-current-tab="foods"] .category-chip.active {color:#fff}
-@media(max-width:390px) {#app[data-current-tab] > .page-heading {padding:14px 12px}#app[data-current-tab] > .page-heading::after {right:105px;font-size:23px}}
+.christmas-card .winter-flakes {animation:flurry 1.5s ease-in-out 2 alternate}
+.christmas-card .winter-glow {animation:goldlight .75s ease-in-out 4 alternate}
+@keyframes arrive {0%{transform:translateY(20px) scale(.9);opacity:0}70%{transform:translateY(-3px) scale(1.02);opacity:1}100%{transform:none;opacity:1}}
+@media(min-width:540px){.winter-banner {padding:22px 46% 20px 24px;min-height:170px}.winter-banner h1 {font-size:30px}.winter-banner .winter-scene {height:100%;width:auto;right:0}}
+@media(max-width:380px){.winter-banner {padding-left:13px}.winter-banner h1 {font-size:21px}.photo-actions button::after,.home-quick button::after {width:17px;height:20px}.photo-actions button::before {max-width:14px}.home-quick button {padding-right:12px}}
+@media(prefers-reduced-motion:reduce){.winter-scene *,.christmas-card * {animation:none!important}}
