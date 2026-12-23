@@ -1404,3 +1404,22 @@ window.fandianHandleBack = function() {
   if (Date.now() - fandianLastBack < 2500) { fandianLastBack = 0; return true; }
   fandianLastBack = Date.now(); showToast("再按一次返回键退出"); return false;
 };
+
+// One snowfall layer survives navigation between tabs.
+(function () {
+  const sky = document.createElement("div");
+  sky.className = "snowfall";
+  sky.setAttribute("aria-hidden", "true");
+  const count = Math.min(76, Math.max(32, Math.round(innerWidth / 10)));
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement("i");
+    const duration = 15 + Math.random() * 14;
+    flake.style.left = ((i + Math.random()) / count * 100) + "%";
+    flake.style.animationDuration = duration + "s";
+    flake.style.animationDelay = -Math.random() * duration + "s";
+    flake.style.setProperty("--drift", (Math.random() * 52 - 26) + "px");
+    if (i % 4 === 0) flake.textContent = "❄";
+    sky.appendChild(flake);
+  }
+  document.body.appendChild(sky);
+})();

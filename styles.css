@@ -557,15 +557,43 @@ body,.app-shell {background-color:var(--paper)}
 .christmas-overlay {position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,32,29,.74)}
 .christmas-card {overflow:auto;width:100%;max-width:357px;max-height:100%;border-radius:27px;text-align:center;background:#fff8e8;color:#124b40;box-shadow:0 16px 50px #062f2e65}
 .christmas-picture {height:218px;height:clamp(130px,31vh,230px);background:linear-gradient(#073436,#0b5d53)}
-.christmas-picture .winter-scene {position:relative;transform-origin:50% 100%;animation:arrive 1.2s ease-out both}
-.christmas-picture::after,.setup-card .intro-art::after {content:"";display:block;position:absolute;inset:auto 0 0;top:auto;left:0;right:0;bottom:0;width:100%;height:6%;background:#d8ebe8;border-radius:70% 50% 0 0;transform:none}
+
+.setup-card .intro-art::after {content:"";display:block;position:absolute;inset:auto 0 0;top:auto;left:0;right:0;bottom:0;width:100%;height:6%;background:#d8ebe8;border-radius:70% 50% 0 0;transform:none}
 .christmas-card h2 {font-size:34px;letter-spacing:4px;margin:19px 0 0;animation:arrive .7s .9s both}
 .christmas-message {font-size:14px;margin:9px 22px 20px;animation:arrive .7s 1.6s both}
 .christmas-confirm {width:calc(100% - 48px);margin:0 24px 24px;min-height:46px;border:0;background:var(--berry);color:white;font-weight:700;border-radius:24px;cursor:pointer}
 .christmas-confirm:disabled {visibility:hidden}
-.christmas-card .winter-flakes {animation:flurry 1.5s ease-in-out 2 alternate}
-.christmas-card .winter-glow {animation:goldlight .75s ease-in-out 4 alternate}
+
+
 @keyframes arrive {0%{transform:translateY(20px) scale(.9);opacity:0}70%{transform:translateY(-3px) scale(1.02);opacity:1}100%{transform:none;opacity:1}}
 @media(min-width:540px){.winter-banner {padding:22px 46% 20px 24px;min-height:170px}.winter-banner h1 {font-size:30px}.winter-banner .winter-scene {height:100%;width:auto;right:0}}
 @media(max-width:380px){.winter-banner {padding-left:13px}.winter-banner h1 {font-size:21px}.photo-actions button::after,.home-quick button::after {width:17px;height:20px}.photo-actions button::before {max-width:14px}.home-quick button {padding-right:12px}}
 @media(prefers-reduced-motion:reduce){.winter-scene *,.christmas-card * {animation:none!important}}
+
+/* Snow stays above the dashboard and below dialogs. */
+.snowfall, .snowfall * {pointer-events:none;user-select:none;-webkit-user-select:none}
+.snowfall {position:fixed;top:0;bottom:0;right:0;left:0;overflow:hidden;z-index:12}
+.snowfall i {position:absolute;top:-24px;color:#fff;opacity:.78;font:normal 15px/1 sans-serif;text-shadow:0 0 2px #5684ab;animation:snowfall linear infinite}
+.snowfall i:empty {width:4px;height:4px;border-radius:50%;background:white;box-shadow:0 0 2px #6389a9aa}
+.snowfall i:nth-child(3n) {opacity:.54;font-size:12px}
+.snowfall i:empty:nth-child(3n) {width:6px;height:6px}
+@keyframes snowfall {
+  0% {transform:translate3d(0,0,0) rotate(0)}
+  32% {transform:translate3d(var(--drift),33vh,0) rotate(41deg)}
+  68% {transform:translate3d(-9px,70vh,0) rotate(90deg)}
+  100% {transform:translate3d(var(--drift),calc(100vh + 54px),0) rotate(155deg)}
+}
+.christmas-card {background:#f5f8ff;color:#1f315b}
+.christmas-picture {background:#111b46;height:clamp(140px,29vh,220px)}
+.christmas-picture svg {display:block}
+.christmas-confirm {background:#293d70}
+.christmas-card h2 {font-size:31px}
+.christmas-message {color:#475574;line-height:1.75}
+.night-stars {animation:goldlight 1s ease-in-out 3 alternate}
+.hearth-smoke {animation:woodsmoke 3s ease-out both}
+.lit-windows {animation:light-up 1s .75s both}
+.shooting-star {opacity:0;animation:wish 1.7s .15s both}
+@keyframes woodsmoke {from {opacity:0;transform:translateY(12px)} to {opacity:.6;transform:translateY(-2px)}}
+@keyframes light-up {from {opacity:.12} to {opacity:1}}
+@keyframes wish {0%{transform:translate(211px,-8px);opacity:0}30%{opacity:1}100%{transform:translate(25px,78px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.snowfall{display:none}}

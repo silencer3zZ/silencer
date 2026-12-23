@@ -137,12 +137,41 @@
   </div>
 
   <div id="modalRoot"></div>
-  <div id="christmasGreeting" class="christmas-overlay" role="dialog" aria-modal="true" aria-labelledby="christmasTitle"><section class="christmas-card"><div class="christmas-picture" aria-hidden="true"></div><h2 id="christmasTitle">圣诞快乐</h2><p class="christmas-message">愿每一餐都有温暖，每一天都平安喜乐。</p><button type="button" class="christmas-confirm" disabled>确定</button></section></div>
+  <div id="christmasGreeting" class="christmas-overlay" role="dialog" aria-modal="true" aria-labelledby="christmasTitle"><section class="christmas-card"><div class="christmas-picture" aria-hidden="true"><svg viewBox="0 0 360 230" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#111b46"/><stop offset=".62" stop-color="#5267a2"/><stop offset="1" stop-color="#f7ac9a"/></linearGradient>
+    <g id="spruce"><path fill="#173456" d="M0-82-14-48h6l-15 25h10l-18 22h62L13-23h10L8-48h6Z"/><path d="M0-82-13-50-3-58 3-54 11-58ZM-8-47-22-24-9-31 1-27 10-34 22-24 10-46 14-34 2-39-6-35-12-36Z" fill="#c4e4fb"/></g>
+    <g id="window"><rect width="16" height="21" rx="2" fill="#ffdb78"/><path d="M8 0v21M0 10h16" stroke="#b95536" stroke-width="2"/></g>
+    <g id="spark"><path d="M0-7 1-1 6 0 1 1 0 7-1 1-6 0-1-1Z" fill="#fff6ae"/></g>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h360v230H0z"/>
+  <g fill="#fff4ce"><circle cx="250" cy="65" r="57" opacity=".06"/><circle cx="250" cy="65" r="45" opacity=".12"/><circle cx="250" cy="65" r="34"/></g>
+  <g class="night-stars"><use href="#spark" x="53" y="54"/><use href="#spark" x="168" y="30"/><use href="#spark" x="320" y="73"/><use href="#spark" x="104" y="89"/><use href="#spark" x="200" y="77"/></g>
+  <g class="shooting-star"><path d="M85-38 0 2 0-2Z" fill="#ffe6a3"/><use href="#spark"/></g>
+  <path d="M0 101 36 118 80 93 134 129 175 104 203 124 265 79 320 120 360 92V217H0" fill="#7289c1"/>
+  <path d="m203 124 62-45 55 41-48-22 3 10-18-11Z" fill="#d7def8"/>
+  <path d="M0 135Q70 100 176 151T360 106V230H0" fill="#394b80"/>
+  <path d="M0 161Q87 134 202 172T360 148V230H0" fill="#c4d7f9"/>
+  <use href="#spruce" transform="translate(83 172) scale(.8)"/><use href="#spruce" transform="translate(275 172) scale(.95)"/>
+  <g class="hearth-smoke" fill="none" stroke="#fff4e8" stroke-width="5" stroke-linecap="round" opacity=".66"><path d="M202 100q10-11-6-19T183 61"/><path d="M212 96q9-12-2-18"/></g>
+  <path fill="#a73a40" d="M136 133h105v56H136z"/><path fill="#c74940" d="M115 142l40-41 40 41v48h-80Z"/>
+  <path fill="#a33c37" d="M197 121V99h18v22"/><rect x="194" y="95" width="24" height="7" rx="3" fill="white"/>
+  <path fill="#562f4c" d="M104 149l51-52h63l38 52h-61l-40-36-41 40Z"/>
+  <path fill="#fff9ef" d="M104 140l47-46h69l35 45q2 10-11 6l-10-2q-7 10-15 1-9-5-17 1l-47-40-47 44q-9 1-4-9"/>
+  <circle cx="155" cy="135" r="8" fill="#ffd568"/>
+  <g class="lit-windows"><use href="#window" x="124" y="155"/><use href="#window" x="170" y="155"/><use href="#window" x="207" y="155"/></g>
+  <path d="M145 190v-28a10 10 0 0 1 20 0v28" fill="#462840"/><circle cx="155" cy="165" r="6" fill="none" stroke="#58b992" stroke-width="4"/>
+  <path fill="#f5f8ff" d="M0 156Q80 194 172 189T360 156v74H0"/>
+  <path fill="#adc3ed" d="M146 189q-45 14 15 24t10 17h75q-3-17-62-20t-20-21"/>
+  <use href="#spruce" transform="translate(22 196) scale(1.55)"/><use href="#spruce" transform="translate(56 209) scale(.96)"/><use href="#spruce" transform="translate(345 210) scale(1.7)"/>
+  <use href="#noel-fir" transform="translate(276 209) scale(1.08)"/><use href="#noel-present" transform="translate(246 212) scale(.72)"/>
+  <path d="M0 206Q56 185 135 230H0M360 201q-50-6-99 29h99" fill="#dbe7fb"/>
+</svg></div><h2 id="christmasTitle">圣诞快乐</h2><p class="christmas-message">愿你归来有灯，桌上有热饭。</p><button type="button" class="christmas-confirm" disabled>确定</button></section></div>
   <div id="toast" class="toast" role="status"></div>
   <script src="supabase-config.js"></script>
   <script src="native-bridge.bundle.js"></script>
   <script src="meals.js"></script>
   <script src="app.js"></script>
-<script>(function(){var overlay=document.getElementById("christmasGreeting");var button=overlay.querySelector("button");var previous=document.activeElement;overlay.querySelector(".christmas-picture").innerHTML=winterScene("home",true);setTimeout(function(){button.disabled=false;button.focus()},3000);button.addEventListener("click",function(){overlay.remove();if(previous&&previous.focus)previous.focus()});})();</script>
+<script>(function(){var overlay=document.getElementById("christmasGreeting");var button=overlay.querySelector("button");var previous=document.activeElement;setTimeout(function(){button.disabled=false;button.focus()},3000);button.addEventListener("click",function(){overlay.remove();if(previous&&previous.focus)previous.focus()});})();</script>
 </body>
 </html>
