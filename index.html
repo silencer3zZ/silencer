@@ -41,10 +41,12 @@
   </div>
 
   <div id="modalRoot"></div>
+  <div id="christmasGreeting" class="christmas-overlay" role="dialog" aria-modal="true" aria-labelledby="christmasTitle"><section class="christmas-card"><div class="christmas-snow" aria-hidden="true">❄ <span>✦</span> ❄ <span>✧</span> ❄</div><div class="christmas-tree" aria-hidden="true">🎄</div><p class="christmas-kicker">MERRY CHRISTMAS</p><h2 id="christmasTitle">圣诞快乐</h2><p class="christmas-message">愿每一餐都有温暖，每一天都平安喜乐。</p><button type="button" class="christmas-confirm" disabled>确定</button></section></div>
   <div id="toast" class="toast" role="status"></div>
   <script src="supabase-config.js"></script>
   <script src="native-bridge.bundle.js"></script>
   <script src="meals.js"></script>
   <script src="app.js"></script>
+<script>(function(){var overlay=document.getElementById("christmasGreeting");var button=overlay.querySelector("button");var previous=document.activeElement;setTimeout(function(){button.disabled=false;button.focus()},3000);button.addEventListener("click",function(){overlay.remove();if(previous&&previous.focus)previous.focus()});})();</script>
 </body>
 </html>

@@ -477,3 +477,21 @@ button:disabled {cursor:default}
 .nav-item.active {background:#edf3eb;color:#426c52}
 .primary-button {background:#4f7963}
 @media (max-width:390px) {.macro-card {padding:13px 8px}}
+
+/* 圣诞装饰 */
+.topbar::after {content:"✦  ❄  ✦";position:absolute;right:78px;top:26px;color:#c78d82;font-size:11px;letter-spacing:4px;pointer-events:none}
+.page-heading h1::after {content:" ✧";font-size:16px;color:#c6857b;vertical-align:top}
+.section-heading h2::before {content:"✦";color:#c89480;font-size:10px;margin-right:7px}
+.christmas-overlay {position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(28,49,36,.60)}
+.christmas-card {position:relative;overflow:hidden;width:100%;max-width:360px;padding:32px 24px 24px;border-radius:26px;text-align:center;background:#f9f8f1;color:#315942;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.christmas-snow {position:absolute;top:14px;left:0;width:100%;color:#a6c5b1;letter-spacing:14px;font-size:20px;animation:christmasDrift 3s ease-out both;pointer-events:none}
+.christmas-snow span {color:#d89a8b}
+.christmas-tree {font-size:76px;line-height:1.3;animation:christmasTree 3s ease-out both}
+.christmas-kicker {margin:10px 0 4px;font-size:10px;letter-spacing:2px;color:#ae756b;font-weight:700}
+.christmas-card h2 {font-size:30px;margin:0;color:#315942}
+.christmas-message {font-size:14px;line-height:1.7;color:#63766a;margin:10px 0 22px}
+.christmas-confirm {width:100%;height:46px;border:0;border-radius:13px;background:#4f7963;color:#fff;font-weight:700;font-size:14px}
+.christmas-confirm:disabled {visibility:hidden}
+@keyframes christmasTree {0%{transform:translateY(24px) scale(.7);opacity:0} 45%{transform:translateY(-5px) scale(1.06);opacity:1} 100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes christmasDrift {0%{transform:translateY(-25px);opacity:0} 40%{opacity:1} 100%{transform:translateY(10px);opacity:.8}}
+@media (prefers-reduced-motion:reduce) {.christmas-snow,.christmas-tree {animation:none}}
