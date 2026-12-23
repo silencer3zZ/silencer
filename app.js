@@ -869,7 +869,7 @@ function profileFormFields() {
 }
 function renderFoods() {
   const foods = visibleFoods();
-  return `<div class="page-heading"><div><div class="eyebrow">\u5403\u4E86\u5C31\u8BB0</div><h1>\u98DF\u7269\u6E05\u5355</h1><p>\u8BB0\u5F55\u5230 ${selectedDate === today() ? "\u4ECA\u5929" : selectedDate}</p></div><button class="secondary-button" data-action="add-custom">\uFF0B \u81EA\u5B9A\u4E49</button></div>
+  return `<div class="page-heading festive-food-heading"><div><div class="eyebrow">\u5403\u4E86\u5C31\u8BB0</div><h1>\u98DF\u7269\u6E05\u5355</h1><p>\u8BB0\u5F55\u5230 ${selectedDate === today() ? "\u4ECA\u5929" : selectedDate}</p></div><button class="secondary-button" data-action="add-custom">\uFF0B \u81EA\u5B9A\u4E49</button></div>
     ${photoActions()}
     <div class="search-wrap"><span class="search-icon">\u2315</span><input id="foodSearch" type="search" placeholder="\u641C\u7C73\u996D\u3001\u5976\u8336\u3001\u9178\u5976\u2026" value="${esc(searchText)}" autocomplete="off"><button class="search-clear" data-action="clear-search" style="${searchText ? "" : "display:none"}">\xD7</button></div>
     <div class="category-row">${CATEGORIES.map((c) => `<button class="category-chip ${activeCategory === c ? "active" : ""}" data-category="${c}">${c}</button>`).join("")}</div>

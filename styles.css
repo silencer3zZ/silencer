@@ -495,3 +495,38 @@ button:disabled {cursor:default}
 @keyframes christmasTree {0%{transform:translateY(24px) scale(.7);opacity:0} 45%{transform:translateY(-5px) scale(1.06);opacity:1} 100%{transform:translateY(0) scale(1);opacity:1}}
 @keyframes christmasDrift {0%{transform:translateY(-25px);opacity:0} 40%{opacity:1} 100%{transform:translateY(10px);opacity:.8}}
 @media (prefers-reduced-motion:reduce) {.christmas-snow,.christmas-tree {animation:none}}
+
+/* 食物页面的圣诞细节 */
+.festive-food-heading {position:relative;overflow:hidden;isolation:isolate;border-radius:20px;background:#eef4eb;padding:16px 15px;margin-bottom:16px}
+.festive-food-heading::before {content:"❄  ✦";position:absolute;right:128px;top:8px;color:#b4cbb8;font-size:16px;letter-spacing:7px;pointer-events:none;z-index:-1}
+.festive-food-heading::after {content:"🎄";position:absolute;right:134px;bottom:1px;font-size:30px;opacity:.45;pointer-events:none;z-index:-1}
+.photo-actions button {position:relative;overflow:hidden}
+.photo-actions button::after {content:"✦";position:absolute;right:12px;top:5px;color:#edd6ad;font-size:12px;pointer-events:none}
+.photo-actions button:nth-child(2)::after {content:"❄";color:#b97f75}
+.food-card {position:relative;overflow:hidden}
+.food-card::before {content:"✦";position:absolute;top:5px;right:10px;color:#dcb6a5;font-size:9px;pointer-events:none}
+.food-card:nth-child(3n+2)::before {content:"❄";color:#a9c4ac}
+.food-card:nth-child(3n)::before {content:"✧";color:#d4b578}
+.food-emoji {background:#f3f5ec}
+.add-food {position:relative;z-index:1}
+@media(max-width:390px) {.festive-food-heading {padding:14px 12px}.festive-food-heading::before,.festive-food-heading::after {right:112px}}
+
+/* 圣诞食物页面 */
+.festive-food-heading {background:#e8f1e5;border:1px solid #dbe9d8;min-height:112px}
+.festive-food-heading::before {content:"❄ ✦ ❄";top:11px;right:126px;color:#98ba9e;font-size:17px}
+.festive-food-heading::after {content:"🎁 🎄";right:125px;bottom:5px;font-size:28px;opacity:.88}
+.photo-actions button:first-child {background:#a65851;border-color:#a65851}
+.photo-actions button:nth-child(2) {background:#fff5ef;border-color:#efdcd3;color:#8c534a}
+.photo-actions button::before {content:"❄";position:absolute;left:11px;top:5px;color:#f4ded7;font-size:12px;pointer-events:none}
+.photo-actions button:nth-child(2)::before {content:"✦";color:#c99674}
+.food-card {border:1px solid #e4eee2;background:#fff;box-shadow:0 4px 12px rgba(74,103,75,.05)}
+.food-card:nth-child(3n+1) {background:#fffaf6;border-color:#f2e7df}
+.food-card:nth-child(3n+2) {background:#f8fcf6}
+.food-card::before {content:"🎄 ✦";top:3px;right:10px;font-size:11px;opacity:.8}
+.food-card:nth-child(3n+2)::before {content:"❄ ✦";font-size:13px}
+.food-card:nth-child(3n)::before {content:"🎁";font-size:11px}
+.food-emoji {background:#eff4e8}
+.food-card:nth-child(3n+1) .food-emoji {background:#f8eee8}
+.category-chip.active {background:#a65851;border-color:#a65851}
+.search-wrap input {border-color:#dce8d9}
+@media(max-width:390px) {.festive-food-heading::before,.festive-food-heading::after {right:112px}}
